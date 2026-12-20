@@ -17,7 +17,7 @@ TMWA_URL = "https://jobs.tmwa.com"
 BASE = "https://www.governmentjobs.com"
 MAX_PAGES = 80   # 10 postings per page; the State of Nevada alone has ~35 pages
 PAGE_DELAY = 1.0  # seconds between NEOGOV page requests; rapid requests from GitHub's servers time out
-SITE_URL = "https://apwa-northern-nevada.square.site/jobs-in-public-works"   # APWA Northern Nevada Square site, for the back link
+SITE_URL = "https://apwann.org/"   # APWA Northern Nevada home page, for the back link
 PAGE_URL = "https://apwann.org/jobs/"
 UA = {"User-Agent": "Mozilla/5.0 (APWA jobs board)", "X-Requested-With": "XMLHttpRequest"}
 
