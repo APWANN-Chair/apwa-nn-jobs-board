@@ -18,7 +18,7 @@ BASE = "https://www.governmentjobs.com"
 MAX_PAGES = 80   # 10 postings per page; the State of Nevada alone has ~35 pages
 PAGE_DELAY = 1.0  # seconds between NEOGOV page requests; rapid requests from GitHub's servers time out
 SITE_URL = "https://apwa-northern-nevada.square.site/jobs-in-public-works"   # APWA Northern Nevada Square site, for the back link
-PAGE_URL = "https://apwann-chair.github.io/apwa-nn-jobs-board/"
+PAGE_URL = "https://apwann.org/jobs/"
 UA = {"User-Agent": "Mozilla/5.0 (APWA jobs board)", "X-Requested-With": "XMLHttpRequest"}
 
 # Include: engineering / public works. Construction only when inspection or CM.
@@ -491,11 +491,12 @@ def agency_mark(name, department=""):
 
 
 def group_jobs(jobs):
-    """Group duplicate requisitions sharing (agency, tidied title, formatted pay, employment kind)."""
+    """Group duplicate requisitions sharing (agency, tidied title, location, formatted pay, employment kind)."""
     groups = {}
     for j in jobs:
         pay, kind = format_salary(j.get("salary", ""))
-        key = (j["agency"], tidy(j["title"]), pay, kind)
+        loc = (j.get("location") or "").strip().lower()
+        key = (j["agency"], tidy(j["title"]), loc, pay, kind)
         groups.setdefault(key, []).append(j)
     return list(groups.values())
 
@@ -591,10 +592,8 @@ def render(jobs, updated):
         any_new = any(is_new(x) for x in g)
         dept = next((x.get("department", "") for x in g if x.get("department", "")), "")
         def open_link(idx, x):
-            loc = x.get("location", "").strip()
-            label = f"Opening {idx} ({loc})" if loc else f"Opening {idx}"
             return (f'<a class="open-link" href="{html.escape(safe_url(x["url"]))}" target="_blank" rel="noopener">'
-                    f'{html.escape(label)}</a>')
+                    f'Opening {idx}</a>')
 
         links = "".join(open_link(idx, x) for idx, x in enumerate(g, 1))
         return (f'<tr data-new="{newest_days}" data-close="{close_days(primary.get("closes", ""))}" data-count="{len(g)}">'
@@ -613,7 +612,7 @@ def render(jobs, updated):
 
     rows = "\n".join(
         render_row(g)
-        for g in sorted(group_jobs(jobs), key=lambda g: (g[0]["agency"], tidy(g[0]["title"]))))
+        for g in sorted(group_jobs(jobs), key=lambda g: (g[0]["agency"], tidy(g[0]["title"]), (g[0].get("location") or "").strip().lower())))
     check = " · ".join(f'<a href="{html.escape(safe_url(u))}" target="_blank" rel="noopener">{html.escape(n)}</a>'
                        for n, u in CHECK_DIRECTLY.items())
     names = BOARD_AGENCIES

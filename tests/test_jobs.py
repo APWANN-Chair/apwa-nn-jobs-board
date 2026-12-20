@@ -554,38 +554,42 @@ class GroupJobsTests(unittest.TestCase):
 
     def test_group_jobs_key(self):
         items = [
-            self.make(id="1", url="https://example.gov/1"),
-            self.make(id="2", title="Engineering Technician 3", url="https://example.gov/2", location="Sparks"),
-            self.make(id="3", agency="NDEP", url="https://example.gov/3"),
-            self.make(id="4", salary="Full-Time – $60,000.00 Annually", url="https://example.gov/4"),
-            self.make(id="5", salary="Underfill Full-Time – $53,244.00 – $78,153.84 Annually",
-                      url="https://example.gov/5"),
+            self.make(id="1", url="https://example.gov/1", location="Carson City"),
+            self.make(id="2", title="Engineering Technician 3", url="https://example.gov/2", location="carson city "),
+            self.make(id="3", title="Engineering Technician 3", url="https://example.gov/3", location="Sparks"),
+            self.make(id="4", agency="NDEP", url="https://example.gov/4", location="Carson City"),
+            self.make(id="5", salary="Full-Time – $60,000.00 Annually", url="https://example.gov/5"),
+            self.make(id="6", salary="Underfill Full-Time – $53,244.00 – $78,153.84 Annually",
+                      url="https://example.gov/6"),
         ]
         groups = jobs.group_jobs(items)
-        self.assertEqual([len(g) for g in groups], [2, 1, 1, 1])
+        self.assertEqual([len(g) for g in groups], [2, 1, 1, 1, 1])
 
     def test_render_collapses_duplicates_and_escapes(self):
         items = [
             self.make(id="1", url="https://example.gov/1", location="Carson City",
                       closes="Continuous", posted="Posted more than 30 days ago"),
-            self.make(id="2", url="https://example.gov/2", location="Sparks",
+            self.make(id="2", url="https://example.gov/2", location="Carson City",
                       closes="Closes in 2 days", posted="Posted 1 day ago"),
-            self.make(id="3", url="javascript:alert(1)", location="Carson City<script>",
+            self.make(id="3", url="javascript:alert(1)", location="Carson City",
+                      closes="Continuous", posted="Posted 2 weeks ago"),
+            self.make(id="4", url="https://example.gov/4", location="Sparks<script>",
                       closes="Continuous", posted="Posted 2 weeks ago"),
         ]
         page = jobs.render(items, "now")
         tbody = page.split('<tbody id="t">', 1)[1].split("</tbody>", 1)[0]
-        self.assertEqual(tbody.count("<tr "), 1)
+        self.assertEqual(tbody.count("<tr "), 2)
         self.assertIn('<span class="multi">3 openings</span>', tbody)
         self.assertIn('data-new="1"', tbody)
         self.assertIn('data-close="2"', tbody)
         self.assertIn('data-count="3"', tbody)
-        self.assertIn("3 openings", page)
-        self.assertIn("Carson City, Sparks, Carson City&lt;script&gt;", tbody)
-        self.assertIn("Opening 1 (Carson City)", tbody)
-        self.assertIn("Opening 2 (Sparks)", tbody)
+        self.assertIn("4 openings", page)
+        self.assertIn("Sparks&lt;script&gt;", tbody)
+        self.assertIn(">Opening 1</a>", tbody)
+        self.assertIn(">Opening 2</a>", tbody)
         self.assertIn('href="https://example.gov/1"', tbody)
         self.assertIn('href="https://example.gov/2"', tbody)
+        self.assertIn('href="https://example.gov/4"', tbody)
         self.assertNotIn("javascript:", tbody.lower())
         self.assertNotIn("<script>", tbody)
 
@@ -593,7 +597,7 @@ class GroupJobsTests(unittest.TestCase):
         items = [
             self.make(id="1", url="javascript:alert(1)", location="Carson City",
                       closes="Closes in 1 day", posted="Posted today"),
-            self.make(id="2", url="https://example.gov/valid", location="Sparks",
+            self.make(id="2", url="https://example.gov/valid", location="Carson City",
                       closes="Closes in 5 days", posted="Posted 2 weeks ago"),
         ]
         page = jobs.render(items, "now")
