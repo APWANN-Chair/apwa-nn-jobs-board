@@ -79,6 +79,15 @@ class FilterTests(unittest.TestCase):
         job("Utility Worker", "Public Works"),
         job("Deputy Sheriff", "Sheriff's Office"),
         job("Senior Engineer", "Engineering") | {"closes": "12/01/2020"},   # closing date already passed
+        # Phase 1A filter fixes: NDOT non-PW roles, Sparks business license, Reno community engagement
+        job("HUMAN RESOURCES OFFICER 2", "DEPARTMENT OF TRANSPORTATION", "Human Resources / Transportation", "NDOT"),
+        job("ADMIN SERVICES OFFICER 2", "DEPARTMENT OF TRANSPORTATION", "Administration / Transportation", "NDOT"),
+        job("MANAGEMENT ANALYST 1", "DEPARTMENT OF TRANSPORTATION", "Transportation", "NDOT"),
+        job("TRAINING OFFICER 1", "DEPARTMENT OF TRANSPORTATION", "Transportation", "NDOT"),
+        job("PROGRAM OFFICER 2", "DEPARTMENT OF TRANSPORTATION", "Transportation", "NDOT"),
+        job("Business License Compliance Officer", "Management Services", "Clerical & Data Entry / Code Enforcement", "City of Sparks"),
+        job("Community Services Coordinator", "Community Engagement and Services",
+            "Community Services / Project Management / Program Management", "City of Reno"),
     ]
 
     def test_kept(self):
@@ -107,6 +116,13 @@ class FilterTests(unittest.TestCase):
 
     def test_manual_always_kept(self):
         self.assertTrue(jobs.wanted({**job("Anything"), "manual": True}))
+
+    def test_tmwa_roles_without_category(self):
+        self.assertTrue(jobs.wanted(job("SCADA Specialist", "Engineering", "", "TMWA")))
+        self.assertTrue(jobs.wanted(job("Cross Connection Specialist", "Water Quality", "", "TMWA")))
+        self.assertTrue(jobs.wanted(job("Senior Engineer", "Engineering", "", "TMWA")))
+        self.assertFalse(jobs.wanted(job("Water Utility Helper", "Distribution", "", "TMWA")))
+        self.assertFalse(jobs.wanted(job("Accountant", "Finance", "", "TMWA")))
 
 
 class ParserTests(unittest.TestCase):
@@ -284,9 +300,13 @@ class SecurityTests(unittest.TestCase):
         with mock.patch.object(jobs, "pacific_today", return_value=datetime.date(2026, 12, 9)):
             out = self.manual([{**base, "closes": None, "salary": None, "location": "Reno"},
                                {**base, "url": "https://x.gov/old", "expires": "2026-12-08"},
-                               {**base, "url": "https://x.gov/today", "expires": "2026-12-09"}])
-            self.assertEqual([j["url"] for j in out], ["https://rtcwashoe.com/j", "https://x.gov/today"])
+                               {**base, "url": "https://x.gov/today", "expires": "2026-12-09"},
+                               {**base, "url": "https://x.gov/explicit", "closes": "Open until filled", "expires": "2026-12-20"}])
+            self.assertEqual([j["url"] for j in out],
+                             ["https://rtcwashoe.com/j", "https://x.gov/today", "https://x.gov/explicit"])
             self.assertEqual((out[0]["closes"], out[0]["salary"], out[0]["location"]), ("See posting", "", "Reno"))
+            self.assertEqual(out[1]["closes"], "12/09/2026")
+            self.assertEqual(out[2]["closes"], "Open until filled")
             self.assertIn("Engineer", jobs.render(out, "now"))
             with self.assertRaises(ValueError) as ctx:
                 self.manual([{**base, "expires": "12/31/2026"}])
@@ -328,6 +348,8 @@ class TidyTests(unittest.TestCase):
             "ADMIN - STATE PUBLIC WORKS DIVISION": "Admin - State Public Works Division",
             "GIS ANALYST II": "GIS Analyst II",
             "SUPERVISOR, RIGHT-OF-WAY": "Supervisor, Right-of-Way",
+            "TMWRF WASTEWATER PLANT OPERATOR": "TMWRF Wastewater Plant Operator",
+            "TMWA SCADA EIT PLS RTC TRFMA SWPPP": "TMWA SCADA EIT PLS RTC TRFMA SWPPP",
         }
         for raw, want in cases.items():
             with self.subTest(raw=raw):
@@ -494,8 +516,9 @@ class SortTests(unittest.TestCase):
         import datetime
         today = datetime.date(2026, 12, 9)
         cases = {"Closes today": 0, "Closes tomorrow": 1, "Closes in 2 days": 2, "Closes in 1 week": 7,
-                 "Closes in 3 weeks": 21, "01/31/2027": 53, "12/31/26": 22, "12/01/2026": -8, "Continuous": 9999,
-                 "Open until filled": 9999, "See posting": 9999, "": 9999}
+                 "Closes in 3 weeks": 21, "01/31/2027": 53, "12/31/26": 22, "12/01/2026": -8,
+                 "2027-01-31": 53, "2026-12-01": -8, "2026-02-30": 9999,
+                 "Continuous": 9999, "Open until filled": 9999, "See posting": 9999, "": 9999}
         for raw, want in cases.items():
             with self.subTest(raw=raw):
                 self.assertEqual(jobs.close_days(raw, today), want)
@@ -517,6 +540,190 @@ class RenderTests(unittest.TestCase):
         page = jobs.render(rows, "Dec 08, 2026")
         self.assertIn("Plans Examiner", page)
         self.assertIn("Dec 08, 2026", page)
+        self.assertIn("updated daily", page)
+        self.assertNotIn("updated every Monday", page)
+
+
+class GroupJobsTests(unittest.TestCase):
+    def make(self, **kw):
+        base = {"id": "1", "agency": "NDOT", "title": "ENGINEERING TECHNICIAN 3",
+                "url": "https://example.gov/1", "salary": "Full-Time – $53,244.00 – $78,153.84 Annually",
+                "category": "Engineering", "department": "DEPARTMENT OF TRANSPORTATION",
+                "location": "Carson City", "closes": "Continuous", "posted": "Posted more than 30 days ago"}
+        return {**base, **kw}
+
+    def test_group_jobs_key(self):
+        items = [
+            self.make(id="1", url="https://example.gov/1"),
+            self.make(id="2", title="Engineering Technician 3", url="https://example.gov/2", location="Sparks"),
+            self.make(id="3", agency="NDEP", url="https://example.gov/3"),
+            self.make(id="4", salary="Full-Time – $60,000.00 Annually", url="https://example.gov/4"),
+            self.make(id="5", salary="Underfill Full-Time – $53,244.00 – $78,153.84 Annually",
+                      url="https://example.gov/5"),
+        ]
+        groups = jobs.group_jobs(items)
+        self.assertEqual([len(g) for g in groups], [2, 1, 1, 1])
+
+    def test_render_collapses_duplicates_and_escapes(self):
+        items = [
+            self.make(id="1", url="https://example.gov/1", location="Carson City",
+                      closes="Continuous", posted="Posted more than 30 days ago"),
+            self.make(id="2", url="https://example.gov/2", location="Sparks",
+                      closes="Closes in 2 days", posted="Posted 1 day ago"),
+            self.make(id="3", url="javascript:alert(1)", location="Carson City<script>",
+                      closes="Continuous", posted="Posted 2 weeks ago"),
+        ]
+        page = jobs.render(items, "now")
+        tbody = page.split('<tbody id="t">', 1)[1].split("</tbody>", 1)[0]
+        self.assertEqual(tbody.count("<tr "), 1)
+        self.assertIn('<span class="multi">3 openings</span>', tbody)
+        self.assertIn('data-new="1"', tbody)
+        self.assertIn('data-close="2"', tbody)
+        self.assertIn('data-count="3"', tbody)
+        self.assertIn("3 openings", page)
+        self.assertIn("Carson City, Sparks, Carson City&lt;script&gt;", tbody)
+        self.assertIn("Opening 1 (Carson City)", tbody)
+        self.assertIn("Opening 2 (Sparks)", tbody)
+        self.assertIn('href="https://example.gov/1"', tbody)
+        self.assertIn('href="https://example.gov/2"', tbody)
+        self.assertNotIn("javascript:", tbody.lower())
+        self.assertNotIn("<script>", tbody)
+
+    def test_primary_prefers_valid_url_and_stays_consistent(self):
+        items = [
+            self.make(id="1", url="javascript:alert(1)", location="Carson City",
+                      closes="Closes in 1 day", posted="Posted today"),
+            self.make(id="2", url="https://example.gov/valid", location="Sparks",
+                      closes="Closes in 5 days", posted="Posted 2 weeks ago"),
+        ]
+        page = jobs.render(items, "now")
+        tbody = page.split('<tbody id="t">', 1)[1].split("</tbody>", 1)[0]
+        self.assertIn('<a class="title" href="https://example.gov/valid"', tbody)
+        self.assertIn('<a class="apply" href="https://example.gov/valid"', tbody)
+        self.assertIn('data-close="5"', tbody)
+        self.assertIn('Closes in 5 days', tbody)
+        self.assertIn('2 weeks ago', tbody)
+        self.assertNotIn('Closes in 1 day', tbody)
+
+
+class MergeIncompleteTests(unittest.TestCase):
+    def test_no_incomplete_returns_fresh(self):
+        fresh = [{"id": "1", "agency": "City of Reno", "title": "Engineer"}]
+        prev = [{"id": "2", "agency": "TMWA", "title": "Old"}]
+        self.assertEqual(jobs.merge_incomplete(fresh, prev, []), fresh)
+
+    def test_partial_carryover_for_single_agency(self):
+        fresh = [{"id": "1", "agency": "City of Reno", "title": "Fresh Reno"}]
+        prev = [{"id": "2", "agency": "City of Reno", "title": "Old Reno"},
+                {"id": "3", "agency": "TMWA", "title": "Cached TMWA"}]
+        merged = jobs.merge_incomplete(fresh, prev, ["TMWA"])
+        self.assertEqual([j["title"] for j in merged], ["Fresh Reno", "Cached TMWA"])
+
+    def test_state_of_nevada_incomplete_carries_over_only_divisions_with_cache(self):
+        fresh = [
+            {"id": "1", "agency": "City of Reno", "title": "Fresh Reno"},
+            {"id": "2", "agency": "NDOT", "title": "Partial NDOT"},
+            {"id": "3", "agency": "State Public Works Division", "title": "Fresh SPWD"},
+        ]
+        prev = [
+            {"id": "10", "agency": "NDOT", "title": "Cached NDOT"},
+            {"id": "10", "agency": "NDOT", "title": "Duplicate Cached NDOT"},
+            {"id": "11", "agency": "NDEP", "title": "Cached NDEP"},
+            {"id": "12", "agency": "Division of Water Resources", "title": "Cached DWR"},
+            {"id": "14", "agency": "State of Nevada", "title": "Cached State"},
+            {"id": "15", "agency": "City of Reno", "title": "Old Reno"},
+        ]
+        merged = jobs.merge_incomplete(fresh, prev, ["State of Nevada"])
+        self.assertEqual(
+            [j["title"] for j in merged],
+            ["Fresh Reno", "Fresh SPWD", "Cached NDOT", "Cached NDEP", "Cached DWR", "Cached State"],
+        )
+
+    def test_empty_cache_preserves_partial_fresh(self):
+        fresh = [{"id": "2", "agency": "NDOT", "title": "Partial NDOT"}]
+        self.assertEqual(jobs.merge_incomplete(fresh, [], ["State of Nevada"]), fresh)
+
+    def test_format_partial_failure_distinguishes_cached_and_uncached(self):
+        msg = jobs.format_partial_failure(["State of Nevada", "TMWA"], {"NDOT", "NDEP"})
+        self.assertIn("State of Nevada (NDOT, NDEP)", msg)
+        self.assertIn("Carried over cached postings for:", msg)
+        self.assertIn("Failed to load (no cached postings available to carry over):\n- TMWA", msg)
+
+        no_cache_msg = jobs.format_partial_failure(["TMWA"], set())
+        self.assertNotIn("Carried over", no_cache_msg)
+        self.assertIn("- TMWA", no_cache_msg)
+
+
+class MainPipelineTests(unittest.TestCase):
+    def run_main(self, collected, incomplete=None, cached_raw=None, argv=()):
+        import io, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "docs"), exist_ok=True)
+            if cached_raw is not None:
+                with open(os.path.join(tmp, "docs", "jobs.json"), "w", encoding="utf8") as f:
+                    f.write(cached_raw)
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                def fake_collect():
+                    jobs.INCOMPLETE[:] = list(incomplete or [])
+                    return list(collected)
+                out, err = io.StringIO(), io.StringIO()
+                with mock.patch.object(jobs, "monitor_trigid"), \
+                     mock.patch.object(jobs, "collect", side_effect=fake_collect), \
+                     mock.patch("sys.stdout", out), \
+                     mock.patch("sys.stderr", err):
+                    code = jobs.main(list(argv))
+                files = {}
+                for name in ("jobs.json", "jobs.html", "partial_failure.md"):
+                    if os.path.exists(name):
+                        with open(name, encoding="utf8") as f:
+                            files[name] = f.read()
+                return code, out.getvalue(), err.getvalue(), files
+            finally:
+                os.chdir(cwd)
+
+    def test_manual_only_does_not_bypass_zero_scraped_guard(self):
+        manual_only = [{**job("Engineer", "Engineering", agency="RTC Washoe"),
+                        "id": "m1", "url": "https://rtcwashoe.com/j", "manual": True}]
+        code, _, err, files = self.run_main(manual_only, incomplete=[])
+        self.assertEqual(code, 2)
+        self.assertIn("No postings fetched", err)
+        self.assertNotIn("jobs.html", files)
+
+    def test_malformed_cache_is_handled_and_partial_report_accurate(self):
+        fresh = [{**job("Senior Civil Engineer", "Utility Services", "Engineering", "City of Reno"),
+                  "id": "1", "url": "https://example.gov/1", "salary": "", "closes": "Continuous", "posted": ""}]
+        code, out, _, files = self.run_main(fresh, incomplete=["TMWA"], cached_raw="{not json")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("1 scraped postings"))
+        self.assertIn("no cached postings available to carry over", files["partial_failure.md"])
+        self.assertNotIn("Carried over cached postings", files["partial_failure.md"])
+
+    def test_cached_previous_filtered_by_wanted_unless_all(self):
+        import json
+        fresh = [{**job("Senior Civil Engineer", "Utility Services", "Engineering", "City of Reno"),
+                  "id": "1", "url": "https://example.gov/1", "salary": "", "closes": "Continuous", "posted": ""}]
+        cached = [
+            {**job("TRAINING OFFICER 1", "DEPARTMENT OF TRANSPORTATION", "Transportation", "NDOT"),
+             "id": "c1", "url": "https://example.gov/c1", "salary": "", "closes": "Continuous", "posted": ""},
+            {**job("Senior Engineer", "Engineering", "Engineering", "NDOT"),
+             "id": "c2", "url": "https://example.gov/c2", "salary": "", "closes": "12/01/2020", "posted": ""},
+            {**job("Civil Engineer", "DEPARTMENT OF TRANSPORTATION", "Engineering", "NDOT"),
+             "id": "c3", "url": "https://example.gov/c3", "salary": "", "closes": "Continuous", "posted": ""},
+        ]
+        code, _, _, files = self.run_main(fresh, incomplete=["State of Nevada"], cached_raw=json.dumps(cached))
+        self.assertEqual(code, 0)
+        saved = json.loads(files["jobs.json"])
+        self.assertEqual([j["id"] for j in saved], ["1", "c3"])
+        self.assertIn("State of Nevada (NDOT)", files["partial_failure.md"])
+
+        code_all, _, _, files_all = self.run_main(
+            fresh, incomplete=["State of Nevada"], cached_raw=json.dumps(cached), argv=["--all"]
+        )
+        self.assertEqual(code_all, 0)
+        saved_all = json.loads(files_all["jobs.json"])
+        self.assertEqual([j["id"] for j in saved_all], ["1", "c1", "c2", "c3"])
 
 
 if __name__ == "__main__":

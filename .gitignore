@@ -8,3 +8,5 @@ __pycache__/
 /err.log
 /test.log
 /failure.md
+/partial_failure.md
+/partial_issue.md

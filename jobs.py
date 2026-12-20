@@ -25,7 +25,7 @@ UA = {"User-Agent": "Mozilla/5.0 (APWA jobs board)", "X-Requested-With": "XMLHtt
 INCLUDE = re.compile(
     r"engineer|public works|surveyor|survey tech|inspector|inspection|"
     r"construction manage|project manage|capital project|traffic|transportation|"
-    r"stormwater|storm water|wastewater|water treatment|treatment plant|plant operator|solid waste|recycling|landfill|water (utility|resource|quality|system)|"
+    r"stormwater|storm water|wastewater|water treatment|treatment plant|plant operator|solid waste|recycling|landfill|water (utility|resource|quality|system)|hydrogeolog|hydrolog|"
     r"utilit(y|ies)|street|road|fleet|facilit|maintenance (superintendent|supervisor|manager)|"
     r"\bgis\b|\bcad\b|drafter|planner|plans examiner|code enforcement|environmental|"
     r"right[- ]of[- ]way|asset manage|cip\b|program manager|superintendent", re.I)
@@ -37,13 +37,15 @@ TRADE = re.compile(
 # Titles the chapter has asked to leave off the board, whatever their department.
 TITLE_EXCLUDE = re.compile(
     r"auto body|\bpilot\b|commercial vehicle|economist|elevator|"
-    r"\bit manager\b|facility supervisor|highway maintenance supervisor", re.I)
+    r"\bit manager\b|facility supervisor|highway maintenance supervisor|"
+    r"human resources|admin services|management analyst|business license|community engagement|"
+    r"training officer|program officer", re.I)
 KEEP_ANYWAY = re.compile(r"inspect|construction manage|engineer|survey|project manage|treatment|plant operator|\bcad\b|drafter|"
                          r"planner|\bgis\b", re.I)
 EXCLUDE = re.compile(
     r"police|investigator|psycholog|health|wildlife|biolog|boiler|apprais|fleet service|agricultur|corrections|correctional|fire\b|firefighter|dispatcher|sheriff|nurse|librar|recreation|"
     r"attorney|clerk|judge|court|social work|juvenile|detention|paramedic|"
-    r"voluntary demotion|eligib(le|ility) list|interest list", re.I)
+    r"community engagement|voluntary demotion|eligib(le|ility) list|interest list", re.I)
 
 
 INCOMPLETE = []   # sources that failed this run; the page is not published when any did
@@ -212,19 +214,21 @@ def collect_manual():
         missing = [k for k in ("agency", "title", "url") if not str(d.get(k) or "").strip()]
         if missing:
             raise ValueError(f"manual.json entry {i} is missing: {', '.join(missing)}")
+        exp_date = None
         if d.get("expires"):
             try:
-                expires = datetime.date.fromisoformat(str(d["expires"]).strip())
+                exp_date = datetime.date.fromisoformat(str(d["expires"]).strip())
             except ValueError:
                 raise ValueError(f"manual.json entry {i}: expires must be YYYY-MM-DD, got {d['expires']!r}") from None
-            if expires < today:
+            if exp_date < today:
                 continue
-        live.append(d)
+        live.append((d, exp_date))
     return [{"id": d["url"], "agency": d["agency"], "title": d["title"], "url": d["url"],
              "salary": d.get("salary") or "", "category": "", "department": d.get("department") or "",
              "location": d.get("location") or "",
-             "closes": d.get("closes") or "See posting", "posted": "Added by APWA", "manual": True}
-            for d in live]
+             "closes": (d.get("closes") or "").strip() or (exp_date.strftime("%m/%d/%Y") if exp_date else "See posting"),
+             "posted": "Added by APWA", "manual": True}
+            for d, exp_date in live]
 
 
 def monitor_trigid():
@@ -258,7 +262,7 @@ def monitor_trigid():
     try:
         with open(state_path, encoding="utf8") as f:
             old = json.load(f)
-    except FileNotFoundError:
+    except (FileNotFoundError, json.JSONDecodeError):
         old = None
     os.makedirs("state", exist_ok=True)
     with open(state_path, "w", encoding="utf8") as f:
@@ -293,11 +297,13 @@ def wanted(j):
         return False
     if TITLE_EXCLUDE.search(j["title"]):
         return False
-    text = " ".join([j["title"], j["category"], j["department"]])
+    title_cat = " ".join([j["title"], j.get("category", "")])
+    text = " ".join([j["title"], j.get("category", ""), j.get("department", "")])
     if EXCLUDE.search(text):
         return False
     leadership = LEAD.search(j["title"]) and DOMAIN.search(text)
-    if not (INCLUDE.search(text) or leadership):
+    include_text = text if j.get("agency") == "TMWA" else title_cat
+    if not (INCLUDE.search(include_text) or leadership):
         return False
     # "Assistant Director" / "Assistant Manager" are leadership, not trade titles
     if leadership and not TRADE.search(re.sub(r"\bassistant\b", "", j["title"], flags=re.I)):
@@ -363,6 +369,7 @@ DEPT_LOGOS = {
 }
 
 KEEP_UPPER = {"NDOT", "NDEP", "DCNR", "DHHS", "DMV", "DPS", "GIS", "CAD", "CIP", "IT", "HR", "UNR",
+              "TMWRF", "TMWA", "RTC", "TRFMA", "SWPPP", "SCADA", "EIT", "PLS",
               "PE", "P.E.", "B&I", "PUC", "NV", "II", "III", "IV", "VI", "VII"}
 SMALL = {"of", "and", "the", "for", "to", "in", "at", "on", "or", "a", "an"}
 
@@ -452,6 +459,13 @@ def close_days(closes, today=None):
             return (datetime.date(year, month, day) - today).days
         except ValueError:
             return 9999
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})$", t)
+    if m:
+        today = today or pacific_today()
+        try:
+            return (datetime.date(*(int(x) for x in m.groups())) - today).days
+        except ValueError:
+            return 9999
     return 9999
 
 
@@ -476,9 +490,69 @@ def agency_mark(name, department=""):
     return f'<span class="badge" aria-hidden="true">{html.escape(initials(name))}</span>'
 
 
+def group_jobs(jobs):
+    """Group duplicate requisitions sharing (agency, tidied title, formatted pay, employment kind)."""
+    groups = {}
+    for j in jobs:
+        pay, kind = format_salary(j.get("salary", ""))
+        key = (j["agency"], tidy(j["title"]), pay, kind)
+        groups.setdefault(key, []).append(j)
+    return list(groups.values())
+
+
+def merge_incomplete(fresh_jobs, previous_jobs, incomplete_agencies):
+    """Carry over previous_jobs per failed agency (expanding State of Nevada to its divisions)."""
+    failed = set(incomplete_agencies)
+    if "State of Nevada" in failed:
+        failed.update(name for _, name in STATE_DIVISIONS)
+    if not failed:
+        return list(fresh_jobs)
+    cached, seen = [], set()
+    for j in previous_jobs:
+        if j.get("agency") in failed:
+            jid = j.get("id")
+            if jid is None or jid not in seen:
+                cached.append(j)
+                if jid is not None:
+                    seen.add(jid)
+    cached_agencies = {j.get("agency") for j in cached}
+    if not cached_agencies:
+        return list(fresh_jobs)
+    kept_fresh = [j for j in fresh_jobs if j.get("agency") not in cached_agencies]
+    fresh_ids = {j.get("id") for j in kept_fresh if j.get("id") is not None}
+    return kept_fresh + [j for j in cached if j.get("id") not in fresh_ids]
+
+
+def format_partial_failure(incomplete_agencies, carried_agencies):
+    """Build partial_failure.md text accurately reflecting which failed agencies had cached carryover."""
+    carried = set(carried_agencies)
+    with_cache, without_cache = [], []
+    for ag in dict.fromkeys(incomplete_agencies):
+        if ag == "State of Nevada":
+            targets = ["State of Nevada"] + [name for _, name in STATE_DIVISIONS]
+            hit = [t for t in targets if t in carried]
+            if hit:
+                with_cache.append(f"{ag} ({', '.join(hit)})")
+            else:
+                without_cache.append(ag)
+        elif ag in carried:
+            with_cache.append(ag)
+        else:
+            without_cache.append(ag)
+    lines = ["The jobs board partially refreshed."]
+    if with_cache:
+        lines += ["", "Carried over cached postings for:", *[f"- {x}" for x in with_cache]]
+    if without_cache:
+        lines += ["", "Failed to load (no cached postings available to carry over):", *[f"- {x}" for x in without_cache]]
+    lines += ["", "Re-running the workflow from the Actions tab usually resolves temporary timeouts."]
+    return "\n".join(lines) + "\n"
+
+
 def render(jobs, updated):
-    def sub(j):
-        bits = [tidy(j.get("department", "")), j.get("location", "")]
+    def sub_html(g):
+        depts = list(dict.fromkeys(tidy(x.get("department", "")) for x in g if x.get("department", "").strip()))
+        locs = list(dict.fromkeys(x.get("location", "").strip() for x in g if x.get("location", "").strip()))
+        bits = depts + ([", ".join(locs)] if locs else [])
         return " · ".join(html.escape(b) for b in bits if b)
 
     def salary_cell(j):
@@ -487,26 +561,59 @@ def render(jobs, updated):
             return "&ndash;"
         return f'<div class="pay">{html.escape(pay)}</div>' + (f'<div class="sub">{html.escape(kind)}</div>' if kind else "")
 
-    def closes_cell(j):
-        posted, new = format_posted(j["posted"])
-        soon = ' class="soon"' if closing_soon(j["closes"]) else ""
-        return (f'<span{soon}>{html.escape(j["closes"])}</span>'
+    def closes_cell(closes, posted_raw):
+        posted, _ = format_posted(posted_raw)
+        soon = ' class="soon"' if closing_soon(closes) else ""
+        return (f'<span{soon}>{html.escape(closes)}</span>'
                 + (f'<div class="sub">{html.escape(posted)}</div>' if posted else ""))
 
     def is_new(j):
         return format_posted(j["posted"])[1]
 
+    def render_row(g):
+        if len(g) == 1:
+            j = g[0]
+            return (f'<tr data-new="{posted_days(j["posted"])}" data-close="{close_days(j["closes"])}"><td data-l="Position"><a class="title" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener">'
+                    f'{html.escape(tidy(j["title"]))}</a>{"<span class=\"new\">New</span>" if is_new(j) else ""}'
+                    f'<div class="sub">{sub_html(g)}</div></td>'
+                    f'<td data-l="Agency" data-a="{html.escape(j["agency"])}"><div class="ag">{agency_mark(j["agency"], j.get("department", ""))}'
+                    f'<span>{html.escape(j["agency"])}</span></div></td>'
+                    f'<td data-l="Salary">{salary_cell(j)}</td>'
+                    f'<td data-l="Closes">{closes_cell(j["closes"], j["posted"])}</td>'
+                    f'<td class="act"><a class="apply" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener">'
+                    f'View &amp; Apply</a></td></tr>')
+        primary = min(g, key=lambda x: (
+            safe_url(x.get("url")) == "#",
+            close_days(x.get("closes", "")),
+            posted_days(x.get("posted", "")),
+        ))
+        newest_days = min(posted_days(x.get("posted", "")) for x in g)
+        any_new = any(is_new(x) for x in g)
+        dept = next((x.get("department", "") for x in g if x.get("department", "")), "")
+        def open_link(idx, x):
+            loc = x.get("location", "").strip()
+            label = f"Opening {idx} ({loc})" if loc else f"Opening {idx}"
+            return (f'<a class="open-link" href="{html.escape(safe_url(x["url"]))}" target="_blank" rel="noopener">'
+                    f'{html.escape(label)}</a>')
+
+        links = "".join(open_link(idx, x) for idx, x in enumerate(g, 1))
+        return (f'<tr data-new="{newest_days}" data-close="{close_days(primary.get("closes", ""))}" data-count="{len(g)}">'
+                f'<td data-l="Position"><a class="title" href="{html.escape(safe_url(primary["url"]))}" target="_blank" rel="noopener">'
+                f'{html.escape(tidy(primary["title"]))}</a>'
+                f'<span class="multi">{len(g)} openings</span>'
+                f'{"<span class=\"new\">New</span>" if any_new else ""}'
+                f'<div class="sub">{sub_html(g)}</div>'
+                f'<div class="openings">{links}</div></td>'
+                f'<td data-l="Agency" data-a="{html.escape(primary["agency"])}"><div class="ag">{agency_mark(primary["agency"], dept)}'
+                f'<span>{html.escape(primary["agency"])}</span></div></td>'
+                f'<td data-l="Salary">{salary_cell(primary)}</td>'
+                f'<td data-l="Closes">{closes_cell(primary.get("closes", ""), primary.get("posted", ""))}</td>'
+                f'<td class="act"><a class="apply" href="{html.escape(safe_url(primary["url"]))}" target="_blank" rel="noopener">'
+                f'View &amp; Apply</a></td></tr>')
+
     rows = "\n".join(
-        f'<tr data-new="{posted_days(j["posted"])}" data-close="{close_days(j["closes"])}"><td data-l="Position"><a class="title" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener">'
-        f'{html.escape(tidy(j["title"]))}</a>{"<span class=\"new\">New</span>" if is_new(j) else ""}'
-        f'<div class="sub">{sub(j)}</div></td>'
-        f'<td data-l="Agency" data-a="{html.escape(j["agency"])}"><div class="ag">{agency_mark(j["agency"], j.get("department", ""))}'
-        f'<span>{html.escape(j["agency"])}</span></div></td>'
-        f'<td data-l="Salary">{salary_cell(j)}</td>'
-        f'<td data-l="Closes">{closes_cell(j)}</td>'
-        f'<td class="act"><a class="apply" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener">'
-        f'View &amp; Apply</a></td></tr>'
-        for j in sorted(jobs, key=lambda j: (j["agency"], j["title"])))
+        render_row(g)
+        for g in sorted(group_jobs(jobs), key=lambda g: (g[0]["agency"], tidy(g[0]["title"]))))
     check = " · ".join(f'<a href="{html.escape(safe_url(u))}" target="_blank" rel="noopener">{html.escape(n)}</a>'
                        for n, u in CHECK_DIRECTLY.items())
     names = BOARD_AGENCIES
@@ -519,9 +626,9 @@ def render(jobs, updated):
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Northern Nevada Public Works &amp; Engineering Jobs | APWA Northern Nevada</title>
-<meta name="description" content="Engineering, inspection, project management and public works openings from Northern Nevada agencies, updated every Monday.">
+<meta name="description" content="Engineering, inspection, project management and public works openings from Northern Nevada agencies, updated daily.">
 <meta property="og:title" content="Northern Nevada Public Works &amp; Engineering Jobs">
-<meta property="og:description" content="Openings from Reno, Sparks, Washoe County, Carson City, Storey County, Fernley, the State of Nevada and TMWA, updated every Monday.">
+<meta property="og:description" content="Openings from Reno, Sparks, Washoe County, Carson City, Storey County, Fernley, the State of Nevada and TMWA, updated daily.">
 <meta property="og:image" content="{PAGE_URL}northern-nevada-jobs.png"><meta property="og:url" content="{PAGE_URL}">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <style>
@@ -566,6 +673,12 @@ tbody tr:hover{{background:#f8f9fd}}
 .pay{{font-variant-numeric:tabular-nums;white-space:nowrap}}
 .new{{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#e3f4ea;color:#145c32;
   font:700 11px/1.6 Quicksand,sans-serif;letter-spacing:.04em;vertical-align:2px}}
+.multi{{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--navy);
+  font:700 11px/1.6 Quicksand,sans-serif;letter-spacing:.04em;vertical-align:2px}}
+.openings{{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}
+.open-link{{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid #cfd3e2;background:#fafbfd;
+  color:var(--navy);font:600 12px/1.5 Quicksand,sans-serif;text-decoration:none}}
+.open-link:hover{{border-color:var(--navy);background:var(--tint)}}
 .soon{{color:#9a4a00;font-weight:600}}
 .ag{{display:flex;align-items:center;gap:10px;line-height:1.3}}
 .logo{{height:36px;width:auto;max-width:84px;object-fit:contain;flex:none}}
@@ -599,7 +712,7 @@ tbody tr:hover{{background:#f8f9fd}}
 </svg><div class="wrap hero-in">
 {back}<div class="eyebrow">APWA Northern Nevada</div>
 <h1>Public Works &amp; Engineering Jobs</h1>
-<p class="intro">Engineering, inspection, project management and public works openings from agencies across Northern Nevada, updated every Monday. Each listing links to the agency's official posting, where you apply.</p>
+<p class="intro">Engineering, inspection, project management and public works openings from agencies across Northern Nevada, updated daily. Each listing links to the agency's official posting, where you apply.</p>
 <div class="from-label">Jobs from</div>
 <ul class="from" aria-label="Agencies included">{strip}</ul>
 </div></header>
@@ -619,7 +732,7 @@ Also check directly: {check}</p>
 </main>
 <script>
 const q=document.getElementById('q'),a=document.getElementById('a'),c=document.getElementById('count'),rows=[...document.querySelectorAll('#t tr')];
-function f(){{let n=0;const s=q.value.toLowerCase();rows.forEach(r=>{{const ok=r.textContent.toLowerCase().includes(s)&&(!a.value||r.children[1].dataset.a===a.value);r.style.display=ok?'':'none';n+=ok}});
+function f(){{let n=0;const s=q.value.toLowerCase();rows.forEach(r=>{{const ok=r.textContent.toLowerCase().includes(s)&&(!a.value||r.children[1].dataset.a===a.value);r.style.display=ok?'':'none';n+=ok?+(r.dataset.count||1):0}});
 c.textContent=n+' opening'+(n===1?'':'s');document.getElementById('none').style.display=n?'none':''}}
 const pills=[...document.querySelectorAll('.from button')];
 function sync(){{pills.forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.a===a.value)))}}
@@ -632,18 +745,48 @@ q.oninput=f;a.onchange=()=>{{sync();f()}};
 </script></body></html>"""
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
     monitor_trigid()
     allj = collect()
+    scraped = [j for j in allj if not j.get("manual")]
+    all_sources = set(AGENCIES.values()) | {"TMWA", "City of Fernley"}
+    if not scraped or all_sources.issubset(INCOMPLETE):
+        print(f"! No postings fetched (incomplete: {', '.join(INCOMPLETE) or 'none'}); not writing the page",
+              file=sys.stderr)
+        return 2
+    all_mode = "--all" in argv
+    jobs = allj if all_mode else [j for j in allj if wanted(j)]
     if INCOMPLETE:
-        print(f"! Incomplete fetch from: {', '.join(INCOMPLETE)}; not writing the page", file=sys.stderr)
-        sys.exit(2)
-    jobs = allj if "--all" in sys.argv else [j for j in allj if wanted(j)]
+        try:
+            with open("docs/jobs.json", encoding="utf8") as f:
+                previous = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            previous = []
+        if not isinstance(previous, list):
+            previous = []
+        if not all_mode:
+            previous = [j for j in previous if wanted(j)]
+        jobs = merge_incomplete(jobs, previous, INCOMPLETE)
+        if not jobs:
+            print(f"! Incomplete fetch from: {', '.join(INCOMPLETE)} with no postings to publish", file=sys.stderr)
+            return 2
+        failed_expanded = set(INCOMPLETE)
+        if "State of Nevada" in failed_expanded:
+            failed_expanded.update(name for _, name in STATE_DIVISIONS)
+        carried_agencies = {j.get("agency") for j in previous if j.get("agency") in failed_expanded}
+        with open("partial_failure.md", "w", encoding="utf8") as f:
+            f.write(format_partial_failure(INCOMPLETE, carried_agencies))
     stamp = pacific_stamp()
     with open("jobs.json", "w", encoding="utf8") as f:
         json.dump(jobs, f, indent=2)
     with open("jobs.html", "w", encoding="utf8") as f:
         f.write(render(jobs, stamp))
-    print(f"{len(allj)} total postings, {len(jobs)} kept")
+    print(f"{len(scraped)} scraped postings ({len(allj)} total), {len(jobs)} kept")
     for j in jobs:
         print(f"  [{j['agency']}] {j['title']}  ({j['department']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

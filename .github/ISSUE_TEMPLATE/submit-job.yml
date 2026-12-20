@@ -1,0 +1,72 @@
+name: Submit a Job Posting
+description: Request a manual posting to be added to the APWA Northern Nevada jobs board (no JSON editing required).
+title: "[Job]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to submit a job opening from an agency not scraped automatically. A chapter maintainer will add it to `manual.json`.
+  - type: dropdown
+    id: agency
+    attributes:
+      label: Agency
+      description: Select the hiring agency. If "Other", include the agency name in the Notes field.
+      options:
+        - RTC Washoe
+        - TRFMA
+        - TRI-GID
+        - City of Fallon
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Job Title
+      placeholder: e.g. Senior Civil Engineer
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Posting URL
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      placeholder: e.g. Reno, NV
+    validations:
+      required: false
+  - type: input
+    id: salary
+    attributes:
+      label: Salary (optional)
+      placeholder: e.g. $85,000 – $110,000 / yr
+    validations:
+      required: false
+  - type: input
+    id: closes
+    attributes:
+      label: Closing Date (optional)
+      description: Text shown in the Closes column (e.g. `01/31/2027`, `Open until filled`, or leave blank to use Expires / "See posting").
+      placeholder: e.g. 01/31/2027 or Open until filled
+    validations:
+      required: false
+  - type: input
+    id: expires
+    attributes:
+      label: Expires (YYYY-MM-DD)
+      description: Date this listing should automatically expire from the board (`YYYY-MM-DD`), or leave blank to keep it listed until removed.
+      placeholder: YYYY-MM-DD
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      placeholder: Any additional details (e.g., agency name if "Other", department, or closing notes).
+    validations:
+      required: false

@@ -1,7 +1,7 @@
 name: Refresh jobs board
 on:
   schedule:
-    - cron: "0 17 * * 1"   # Mondays 9am Pacific (PST; 10am during daylight time)
+    - cron: "0 15 * * *"   # Daily 7am Pacific (PST; 8am during daylight time)
   workflow_dispatch: {}
 concurrency: jobs-board   # a manual run waits for a scheduled one instead of racing it to git push
 permissions:
@@ -41,6 +41,25 @@ jobs:
         run: |
           if [ -f trigid_alert.md ]; then
             gh issue create --title "TRI-GID employment page changed ($(date +%F))" --body-file trigid_alert.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Warn on partial refresh
+        if: success()
+        shell: bash
+        run: |
+          if [ -f partial_failure.md ]; then
+            {
+              cat partial_failure.md
+              echo
+              echo "Run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            } > partial_issue.md
+            open=$(gh issue list --state open --search "in:title Jobs board partial refresh warning" --json number --jq '.[0].number')
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body-file partial_issue.md
+            else
+              gh issue create --title "Jobs board partial refresh warning ($(date +%F))" --body-file partial_issue.md
+            fi
           fi
         env:
           GH_TOKEN: ${{ github.token }}
