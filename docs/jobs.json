@@ -9,7 +9,7 @@
     "department": "Utility Services",
     "location": "City of Reno City Hall, NV",
     "closes": "Closes in 2 weeks",
-    "posted": "Posted 3 days ago"
+    "posted": "Posted 4 days ago"
   },
   {
     "id": "5447223",
@@ -21,7 +21,7 @@
     "department": "Community Services",
     "location": "City of Sparks, NV",
     "closes": "Open until filled",
-    "posted": "Posted 4 days ago"
+    "posted": "Posted 5 days ago"
   },
   {
     "id": "5574214",
@@ -57,7 +57,7 @@
     "department": "Community Services Department",
     "location": "Reno, NV",
     "closes": "Closes in 3 weeks",
-    "posted": "Posted 6 days ago"
+    "posted": "Posted 1 week ago"
   },
   {
     "id": "5574366",
@@ -164,7 +164,7 @@
     "category": "Professional / Program Management",
     "department": "DHS - CHILD AND FAMILY SERVICES",
     "location": "Nevada",
-    "closes": "Closes in 1 week",
+    "closes": "Closes in 6 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -225,7 +225,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 4 days ago"
+    "posted": "Posted 5 days ago"
   },
   {
     "id": "5488325",
@@ -261,7 +261,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 4 days ago"
+    "posted": "Posted 5 days ago"
   },
   {
     "id": "5530488",
@@ -300,24 +300,24 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5271372",
-    "agency": "NDOT",
-    "title": "ENGINEERING TECHNICIAN 3",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5271372/engineering-technician-3",
-    "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
-    "category": "Engineering",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
     "id": "5530850",
     "agency": "NDOT",
     "title": "ENGINEERING TECHNICIAN 3",
     "url": "https://www.governmentjobs.com/careers/nv/jobs/5530850/engineering-technician-3",
     "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
     "category": "Engineering / Transportation",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
+    "id": "5271372",
+    "agency": "NDOT",
+    "title": "ENGINEERING TECHNICIAN 3",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5271372/engineering-technician-3",
+    "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
+    "category": "Engineering",
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
@@ -356,8 +356,8 @@
     "category": "Environmental Services / Sciences",
     "department": "DCNR - ENVIRONMENTAL PROTECTION",
     "location": "Carson City",
-    "closes": "Closes in 1 day",
-    "posted": "Posted 6 days ago"
+    "closes": "Closes in 16 hours",
+    "posted": "Posted 1 week ago"
   },
   {
     "id": "5431722",
@@ -384,18 +384,6 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5579858",
-    "agency": "State of Nevada",
-    "title": "MANUFACTURED HOUSING INSPECTOR I",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5579858/manufactured-housing-inspector-i",
-    "salary": "Full-Time \u2013 $55,519.92 \u2013 $81,661.68 Annually",
-    "category": "Code Enforcement / Housing",
-    "department": "B&I - HOUSING DIVISION",
-    "location": "Carson City",
-    "closes": "Closes in 16 hours",
-    "posted": "Posted 1 week ago"
-  },
-  {
     "id": "5206796",
     "agency": "NDOT",
     "title": "PROFESSIONAL ENGINEER",
@@ -408,30 +396,6 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5262757",
-    "agency": "NDOT",
-    "title": "PROFESSIONAL ENGINEER",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
-    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
-    "category": "Engineering",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
-    "id": "5578481",
-    "agency": "NDEP",
-    "title": "PROFESSIONAL ENGINEER",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5578481/professional-engineer",
-    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
-    "category": "Engineering",
-    "department": "DCNR - ENVIRONMENTAL PROTECTION",
-    "location": "Reno",
-    "closes": "Closes in 16 hours",
-    "posted": "Posted 1 week ago"
-  },
-  {
     "id": "5410288",
     "agency": "NDOT",
     "title": "PROFESSIONAL ENGINEER",
@@ -440,6 +404,18 @@
     "category": "Engineering / Transportation",
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Sparks",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
+    "id": "5262757",
+    "agency": "NDOT",
+    "title": "PROFESSIONAL ENGINEER",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
+    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
+    "category": "Engineering",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago"
   },
@@ -498,18 +474,6 @@
     "url": "https://www.governmentjobs.com/careers/nv/jobs/5453141/project-manager-2-mechanical-engineer-unclassified",
     "salary": "Unclassified Full-Time \u2013 $138,385.00 Annually",
     "category": "Engineering / Project Management",
-    "department": "ADMIN - STATE PUBLIC WORKS DIVISION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
-    "id": "5453128",
-    "agency": "State Public Works Division",
-    "title": "PROJECT MANAGER 2 - PLANNING ARCHITECT OR ENGINEER (UNCLASSIFIED)",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5453128/project-manager-2-planning-architect-or-engineer-unclassified",
-    "salary": "Unclassified Full-Time \u2013 $138,385.00 Annually",
-    "category": "Engineering / Architecture",
     "department": "ADMIN - STATE PUBLIC WORKS DIVISION",
     "location": "Carson City",
     "closes": "Continuous",
@@ -612,6 +576,18 @@
     "posted": "Posted more than 30 days ago"
   },
   {
+    "id": "5467166",
+    "agency": "NDOT",
+    "title": "SUPERVISOR 1, ASSOCIATE ENGINEER",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5467166/supervisor-1-associate-engineer",
+    "salary": "Full-Time \u2013 $67,296.24 \u2013 $100,098.72 Annually",
+    "category": "Engineering / Transportation",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
     "id": "5586083",
     "agency": "Division of Water Resources",
     "title": "SUPERVISOR 3, ASSOCIATE ENGINEER",
@@ -620,8 +596,8 @@
     "category": "Engineering",
     "department": "DCNR - DIVISION OF WATER RESOURCES",
     "location": "Carson City",
-    "closes": "Closes in 1 week",
-    "posted": "Posted today"
+    "closes": "Closes in 6 days",
+    "posted": "Posted 1 day ago"
   },
   {
     "id": "5545279",
