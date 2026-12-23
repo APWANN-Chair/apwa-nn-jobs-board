@@ -9,7 +9,7 @@
     "department": "Utility Services",
     "location": "City of Reno City Hall, NV",
     "closes": "Closes in 2 weeks",
-    "posted": "Posted 4 days ago"
+    "posted": "Posted 5 days ago"
   },
   {
     "id": "5447223",
@@ -21,7 +21,7 @@
     "department": "Community Services",
     "location": "City of Sparks, NV",
     "closes": "Open until filled",
-    "posted": "Posted 5 days ago"
+    "posted": "Posted 6 days ago"
   },
   {
     "id": "5574214",
@@ -33,7 +33,7 @@
     "department": "TMWRF",
     "location": "City of Sparks, NV",
     "closes": "Open until filled",
-    "posted": "Posted 1 week ago"
+    "posted": "Posted 2 weeks ago"
   },
   {
     "id": "5549939",
@@ -68,8 +68,8 @@
     "category": "Community Services / Engineering",
     "department": "Community Services Department",
     "location": "Reno, NV",
-    "closes": "Closes in 2 weeks",
-    "posted": "Posted 1 week ago"
+    "closes": "Closes in 1 week",
+    "posted": "Posted 2 weeks ago"
   },
   {
     "id": "5505260",
@@ -93,7 +93,7 @@
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
     "closes": "Closes in 1 week",
-    "posted": "Posted 3 weeks ago"
+    "posted": "Posted 4 weeks ago"
   },
   {
     "id": "5562434",
@@ -105,7 +105,7 @@
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
     "closes": "Closes in 1 week",
-    "posted": "Posted 3 weeks ago"
+    "posted": "Posted 4 weeks ago"
   },
   {
     "id": "5562713",
@@ -117,7 +117,7 @@
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
     "closes": "Open until filled",
-    "posted": "Posted 3 weeks ago"
+    "posted": "Posted 4 weeks ago"
   },
   {
     "id": "5562718",
@@ -129,7 +129,7 @@
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
     "closes": "Open until filled",
-    "posted": "Posted 3 weeks ago"
+    "posted": "Posted 4 weeks ago"
   },
   {
     "id": "5567280",
@@ -141,7 +141,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 2 weeks ago"
+    "posted": "Posted 3 weeks ago"
   },
   {
     "id": "5567182",
@@ -153,7 +153,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 2 weeks ago"
+    "posted": "Posted 3 weeks ago"
   },
   {
     "id": "5502942",
@@ -164,7 +164,7 @@
     "category": "Professional / Program Management",
     "department": "DHS - CHILD AND FAMILY SERVICES",
     "location": "Nevada",
-    "closes": "Closes in 6 days",
+    "closes": "Closes in 5 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -225,7 +225,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 5 days ago"
+    "posted": "Posted 6 days ago"
   },
   {
     "id": "5488325",
@@ -261,7 +261,7 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 5 days ago"
+    "posted": "Posted 6 days ago"
   },
   {
     "id": "5530488",
@@ -348,18 +348,6 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5580170",
-    "agency": "NDEP",
-    "title": "ENVIRONMENTAL SCIENTIST 3",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5580170/environmental-scientist-3",
-    "salary": "Full-Time \u2013 $67,296.24 \u2013 $100,098.72 Annually",
-    "category": "Environmental Services / Sciences",
-    "department": "DCNR - ENVIRONMENTAL PROTECTION",
-    "location": "Carson City",
-    "closes": "Closes in 16 hours",
-    "posted": "Posted 1 week ago"
-  },
-  {
     "id": "5431722",
     "agency": "NDOT",
     "title": "GEODESIST 2",
@@ -396,6 +384,18 @@
     "posted": "Posted more than 30 days ago"
   },
   {
+    "id": "5262757",
+    "agency": "NDOT",
+    "title": "PROFESSIONAL ENGINEER",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
+    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
+    "category": "Engineering",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
     "id": "5410288",
     "agency": "NDOT",
     "title": "PROFESSIONAL ENGINEER",
@@ -408,16 +408,16 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5262757",
-    "agency": "NDOT",
+    "id": "5578481",
+    "agency": "NDEP",
     "title": "PROFESSIONAL ENGINEER",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5578481/professional-engineer",
     "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
     "category": "Engineering",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
+    "department": "DCNR - ENVIRONMENTAL PROTECTION",
+    "location": "Reno",
+    "closes": "Closes in 6 days",
+    "posted": "Posted 1 week ago"
   },
   {
     "id": "5361805",
@@ -596,8 +596,8 @@
     "category": "Engineering",
     "department": "DCNR - DIVISION OF WATER RESOURCES",
     "location": "Carson City",
-    "closes": "Closes in 6 days",
-    "posted": "Posted 1 day ago"
+    "closes": "Closes in 5 days",
+    "posted": "Posted 2 days ago"
   },
   {
     "id": "5545279",
