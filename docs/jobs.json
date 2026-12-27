@@ -92,7 +92,7 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 5 days",
+    "closes": "Closes in 4 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -104,7 +104,7 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 5 days",
+    "closes": "Closes in 4 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -164,7 +164,7 @@
     "category": "Professional / Program Management",
     "department": "DHS - CHILD AND FAMILY SERVICES",
     "location": "Nevada",
-    "closes": "Closes in 2 days",
+    "closes": "Closes in 1 day",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -176,30 +176,6 @@
     "category": "Education",
     "department": "NDE - DEPARTMENT OF EDUCATION",
     "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
-    "id": "5530643",
-    "agency": "NDOT",
-    "title": "ENGINEERING TECHNICIAN 1 - UNDERFILL",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5530643/engineering-technician-1-underfill",
-    "salary": "Underfill Full-Time \u2013 $43,493.04 \u2013 $62,974.08 Annually",
-    "category": "Engineering / Transportation",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
-    "id": "5535188",
-    "agency": "NDOT",
-    "title": "ENGINEERING TECHNICIAN 1 - UNDERFILL",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5535188/engineering-technician-1-underfill",
-    "salary": "Underfill Full-Time \u2013 $43,493.04 \u2013 $62,974.08 Annually",
-    "category": "Engineering / Transportation",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago"
   },
@@ -300,24 +276,24 @@
     "posted": "Posted more than 30 days ago"
   },
   {
-    "id": "5530850",
-    "agency": "NDOT",
-    "title": "ENGINEERING TECHNICIAN 3",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5530850/engineering-technician-3",
-    "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
-    "category": "Engineering / Transportation",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago"
-  },
-  {
     "id": "5271372",
     "agency": "NDOT",
     "title": "ENGINEERING TECHNICIAN 3",
     "url": "https://www.governmentjobs.com/careers/nv/jobs/5271372/engineering-technician-3",
     "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
     "category": "Engineering",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
+    "id": "5530850",
+    "agency": "NDOT",
+    "title": "ENGINEERING TECHNICIAN 3",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5530850/engineering-technician-3",
+    "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
+    "category": "Engineering / Transportation",
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
@@ -416,7 +392,7 @@
     "category": "Engineering",
     "department": "DCNR - ENVIRONMENTAL PROTECTION",
     "location": "Reno",
-    "closes": "Closes in 3 days",
+    "closes": "Closes in 2 days",
     "posted": "Posted 1 week ago"
   },
   {
@@ -596,8 +572,8 @@
     "category": "Engineering",
     "department": "DCNR - DIVISION OF WATER RESOURCES",
     "location": "Carson City",
-    "closes": "Closes in 2 days",
-    "posted": "Posted 5 days ago"
+    "closes": "Closes in 1 day",
+    "posted": "Posted 6 days ago"
   },
   {
     "id": "5545279",
