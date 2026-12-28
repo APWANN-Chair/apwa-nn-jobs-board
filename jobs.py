@@ -55,6 +55,9 @@ EXCLUDE = re.compile(
 # Departments with no public works; their planners and superintendents are for programs and schools.
 EXCLUDE_DEPT = re.compile(r"^(DHS|NDE)\b|human services|education|veterans", re.I)
 
+# Parks and Recreation is left out for its programs and aides, not for the people who plan and build parks.
+PARKS_KEEP = re.compile(r"planner|engineer|project manage|construction manage|landscape architect", re.I)
+
 INCOMPLETE = []   # sources that failed this run; their last postings are carried over
 UNREADABLE = []   # those of them that answered with a page this script does not know: probably redesigned
 CARRY_DAYS = 14   # a source that stays down keeps its last postings this long
@@ -322,7 +325,7 @@ def wanted(j):
         return False
     title_cat = " ".join([j["title"], j.get("category", "")])
     text = " ".join([j["title"], j.get("category", ""), j.get("department", "")])
-    if EXCLUDE.search(text):
+    if EXCLUDE.search(re.sub(r"recreation", "", text, flags=re.I) if PARKS_KEEP.search(j["title"]) else text):
         return False
     leadership = LEAD.search(j["title"]) and DOMAIN.search(text)
     include_text = text if j.get("agency") == "TMWA" else title_cat

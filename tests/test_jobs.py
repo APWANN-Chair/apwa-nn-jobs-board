@@ -53,6 +53,8 @@ class FilterTests(unittest.TestCase):
         job("Assistant Planner", "Community Development"),
         job("GIS Technician", "Information Technology"),
         job("Drafting Specialist (CAD)", "Information Technology"),
+        # Planning and building parks (chapter's request, Dec 2026)
+        job("Project Manager - Parks Planner", "Parks and Recreation", "Project Management", "City of Reno"),
     ]
     DROP = [
         job("Sewer Technician 1", "Public Works"),
@@ -60,6 +62,8 @@ class FilterTests(unittest.TestCase):
         job("Police Officer", "Police"),
         job("Office Clerk", "Public Works"),
         job("Recreation Aide Lead- Sports", "Parks & Recreation"),
+        job("Recreation Program Supervisor - Aquatics", "Parks & Recreation", "Parks and Beaches / Recreation / Management"),
+        job("Public Health Preparedness Planner", "Health & Human Services", "Public Health"),
         job("Civil Engineer - Las Vegas", "DEPARTMENT OF TRANSPORTATION"),
         job("HIGHWAY CONSTRUCTION AID", "DEPARTMENT OF TRANSPORTATION"),
         job("Logistics Specialist", "Purchasing"),
