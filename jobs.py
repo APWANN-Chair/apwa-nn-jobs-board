@@ -3,7 +3,7 @@ and write an embeddable jobs board (jobs.html) plus jobs.json.
 
 Usage: python jobs.py [--all]   (--all disables the filter, for tuning)
 """
-import html, json, re, sys, time, urllib.request, datetime
+import html, json, re, sys, time, urllib.parse, urllib.request, datetime
 
 AGENCIES = {
     "reno": "City of Reno",
@@ -19,6 +19,10 @@ MAX_PAGES = 80   # 10 postings per page; the State of Nevada alone has ~35 pages
 PAGE_DELAY = 1.0  # seconds between NEOGOV page requests; rapid requests from GitHub's servers time out
 SITE_URL = "https://apwann.org/"   # APWA Northern Nevada home page, for the back link
 PAGE_URL = "https://apwann.org/jobs/"
+SUBMIT_URL = "mailto:APWANN.Chair@gmail.com?" + urllib.parse.urlencode({
+    "subject": "Job posting for the APWA jobs board",
+    "body": "Agency:\r\nJob title:\r\nLink to the posting:\r\nLocation:\r\nSalary (optional):\r\nClosing date:\r\n"},
+    quote_via=urllib.parse.quote)
 UA = {"User-Agent": "Mozilla/5.0 (APWA jobs board)", "X-Requested-With": "XMLHttpRequest"}
 
 # Include: engineering / public works. Construction only when inspection or CM.
@@ -48,7 +52,18 @@ EXCLUDE = re.compile(
     r"community engagement|voluntary demotion|eligib(le|ility) list|interest list", re.I)
 
 
-INCOMPLETE = []   # sources that failed this run; the page is not published when any did
+# Departments with no public works; their planners and superintendents are for programs and schools.
+EXCLUDE_DEPT = re.compile(r"^(DHS|NDE)\b|human services|education|veterans", re.I)
+
+INCOMPLETE = []   # sources that failed this run; their last postings are carried over
+UNREADABLE = []   # those of them that answered with a page this script does not know: probably redesigned
+CARRY_DAYS = 14   # a source that stays down keeps its last postings this long
+
+
+def unreadable(name):
+    print(f"! {name}: the page has no postings this script can read", file=sys.stderr)
+    INCOMPLETE.append(name)
+    UNREADABLE.append(name)
 
 
 def fetch(url, tries=4):
@@ -100,6 +115,7 @@ def parse(page_html, slug, name):
 
 def collect():
     INCOMPLETE.clear()
+    UNREADABLE.clear()
     jobs = []
     for slug, name in AGENCIES.items():
         # Sorting by title keeps pages stable; the default order shifts between
@@ -120,6 +136,9 @@ def collect():
                 for j in found:
                     j["agency"] = state_division(j["department"])
             if not found:
+                # A page without postings says so; anything else is a layout this script does not know.
+                if (h.strip() or page == 1) and "jobs-not-found" not in h:
+                    unreadable(name)
                 break
             jobs += [j for j in found if j["id"] not in seen]
             seen.update(j["id"] for j in found)
@@ -170,6 +189,8 @@ def collect_tmwa():
             "category": "", "department": clean(cells[4]),
             "closes": clean(cells[2]), "posted": "",
         })
+    if not out and ("Current Job Openings</div>" not in h or "/x/detail/" in h):
+        unreadable("TMWA")
     return out
 
 
@@ -198,6 +219,8 @@ def collect_fernley():
         out.append({"id": href, "agency": "City of Fernley", "title": title,
                     "url": "https://www.cityoffernley.org" + href, "salary": "",
                     "category": "", "department": "", "closes": "See posting", "posted": ""})
+    if not out and ('id="JobContent"' not in h or "JobID=" in h):
+        unreadable("City of Fernley")
     return out
 
 
@@ -295,7 +318,7 @@ def wanted(j):
         return True
     if FAR.search(j["title"] + " " + j.get("location", "")):
         return False
-    if TITLE_EXCLUDE.search(j["title"]):
+    if TITLE_EXCLUDE.search(j["title"]) or EXCLUDE_DEPT.search(j.get("department") or ""):
         return False
     title_cat = " ".join([j["title"], j.get("category", "")])
     text = " ".join([j["title"], j.get("category", ""), j.get("department", "")])
@@ -447,9 +470,10 @@ def close_days(closes, today=None):
         return 0
     if t == "closes tomorrow":
         return 1
-    m = re.match(r"closes in (\d+) (day|week)s?$", t)
+    m = re.match(r"closes in (\d+) (minute|hour|day|week|month)s?$", t)
     if m:
-        return int(m.group(1)) * (7 if m.group(2) == "week" else 1)
+        n, unit = int(m.group(1)), m.group(2)
+        return {"minute": 0, "hour": n // 24, "day": n, "week": n * 7, "month": n * 30}[unit]
     m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})$", t)
     if m:
         month, day, year = (int(x) for x in m.groups())
@@ -501,6 +525,30 @@ def group_jobs(jobs):
     return list(groups.values())
 
 
+def carry_over(j, today=None):
+    """A posting kept from an earlier run because its source failed, with its closing text brought up to date.
+    None once it has closed, or when the source has been down for more than CARRY_DAYS."""
+    today = today or pacific_today()
+    try:
+        seen = datetime.date.fromisoformat(str(j.get("seen")))
+    except ValueError:
+        seen = today
+    age = max(0, (today - seen).days)
+    if age > CARRY_DAYS:
+        return None
+    out = {**j, "seen": seen.isoformat()}
+    closes = j.get("closes_seen") or j.get("closes") or ""   # "Closes in 3 days" counts from the day it was seen
+    if age and re.match(r"closes (today|tomorrow|in \d)", closes, re.I):
+        left = close_days(closes) - age
+        rough = 6 if "week" in closes else 30 if "month" in closes else 0   # "in 1 week" can be 13 days
+        if left + rough < 0:
+            return None
+        out["closes_seen"] = closes
+        out["closes"] = ("See posting" if rough else "Closes today" if left == 0
+                         else f"Closes in {left} day{'' if left == 1 else 's'}")
+    return out
+
+
 def merge_incomplete(fresh_jobs, previous_jobs, incomplete_agencies):
     """Carry over previous_jobs per failed agency (expanding State of Nevada to its divisions)."""
     failed = set(incomplete_agencies)
@@ -524,7 +572,7 @@ def merge_incomplete(fresh_jobs, previous_jobs, incomplete_agencies):
     return kept_fresh + [j for j in cached if j.get("id") not in fresh_ids]
 
 
-def format_partial_failure(incomplete_agencies, carried_agencies):
+def format_partial_failure(incomplete_agencies, carried_agencies, unreadable_agencies=()):
     """Build partial_failure.md text accurately reflecting which failed agencies had cached carryover."""
     carried = set(carried_agencies)
     with_cache, without_cache = [], []
@@ -545,7 +593,12 @@ def format_partial_failure(incomplete_agencies, carried_agencies):
         lines += ["", "Carried over cached postings for:", *[f"- {x}" for x in with_cache]]
     if without_cache:
         lines += ["", "Failed to load (no cached postings available to carry over):", *[f"- {x}" for x in without_cache]]
-    lines += ["", "Re-running the workflow from the Actions tab usually resolves temporary timeouts."]
+    if unreadable_agencies:
+        lines += ["", "These answered, but with a page the board cannot read. The site was probably redesigned, and jobs.py needs an update:",
+                  *[f"- {x}" for x in dict.fromkeys(unreadable_agencies)]]
+    lines += ["", f"Carried-over postings come off the board after {CARRY_DAYS} days.",
+              "This issue closes by itself after a complete refresh.",
+              "", "Re-running the workflow from the Actions tab usually resolves temporary timeouts."]
     return "\n".join(lines) + "\n"
 
 
@@ -568,6 +621,9 @@ def render(jobs, updated):
         return (f'<span{soon}>{html.escape(closes)}</span>'
                 + (f'<div class="sub">{html.escape(posted)}</div>' if posted else ""))
 
+    def apply_label(j):   # so a list of links read aloud tells them apart
+        return f' aria-label="{html.escape("View & Apply: " + tidy(j["title"]) + ", " + j["agency"])}"'
+
     def is_new(j):
         return format_posted(j["posted"])[1]
 
@@ -581,7 +637,7 @@ def render(jobs, updated):
                     f'<span>{html.escape(j["agency"])}</span></div></td>'
                     f'<td data-l="Salary">{salary_cell(j)}</td>'
                     f'<td data-l="Closes">{closes_cell(j["closes"], j["posted"])}</td>'
-                    f'<td class="act"><a class="apply" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener">'
+                    f'<td class="act"><a class="apply" href="{html.escape(safe_url(j["url"]))}" target="_blank" rel="noopener"{apply_label(j)}>'
                     f'View &amp; Apply</a></td></tr>')
         primary = min(g, key=lambda x: (
             safe_url(x.get("url")) == "#",
@@ -607,12 +663,14 @@ def render(jobs, updated):
                 f'<span>{html.escape(primary["agency"])}</span></div></td>'
                 f'<td data-l="Salary">{salary_cell(primary)}</td>'
                 f'<td data-l="Closes">{closes_cell(primary.get("closes", ""), primary.get("posted", ""))}</td>'
-                f'<td class="act"><a class="apply" href="{html.escape(safe_url(primary["url"]))}" target="_blank" rel="noopener">'
+                f'<td class="act"><a class="apply" href="{html.escape(safe_url(primary["url"]))}" target="_blank" rel="noopener"{apply_label(primary)}>'
                 f'View &amp; Apply</a></td></tr>')
 
     rows = "\n".join(
         render_row(g)
         for g in sorted(group_jobs(jobs), key=lambda g: (g[0]["agency"], tidy(g[0]["title"]), (g[0].get("location") or "").strip().lower())))
+    # On phones the rows are stacked, and without these roles a screen reader no longer hears a table.
+    rows = rows.replace("<tr ", '<tr role="row" ').replace("<td ", '<td role="cell" ')
     check = " · ".join(f'<a href="{html.escape(safe_url(u))}" target="_blank" rel="noopener">{html.escape(n)}</a>'
                        for n, u in CHECK_DIRECTLY.items())
     names = BOARD_AGENCIES
@@ -693,7 +751,7 @@ tbody tr:hover{{background:#f8f9fd}}
   .wrap{{padding:16px 12px 32px}}h1{{font-size:26px}}.hero-in{{padding-bottom:20px}}
   .from{{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-right:-12px;scrollbar-width:thin}}
   .from button{{font-size:12px;padding:3px 10px 3px 4px;white-space:nowrap}}.peaks{{height:60px}}.hero-in{{padding-bottom:34px}}
-  thead{{display:none}}table,tbody,tr,td{{display:block}}
+  thead{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}table,tbody,tr,td{{display:block}}
   tr{{padding:14px 16px;border-bottom:1px solid var(--line)}}tbody tr:last-child{{border-bottom:0}}
   td{{border:0;padding:2px 0}}
   td[data-l=Agency],td[data-l=Salary],td[data-l=Closes]{{font-size:14px}}
@@ -711,7 +769,7 @@ tbody tr:hover{{background:#f8f9fd}}
 </svg><div class="wrap hero-in">
 {back}<div class="eyebrow">APWA Northern Nevada</div>
 <h1>Public Works &amp; Engineering Jobs</h1>
-<p class="intro">Engineering, inspection, project management and public works openings from agencies across Northern Nevada, updated daily. Each listing links to the agency's official posting, where you apply.</p>
+<p class="intro">Engineering, inspection, project management and public works openings from agencies across Northern Nevada, updated daily. Each listing links to the agency's official posting, where you apply. Hiring? <a href="{html.escape(SUBMIT_URL)}">Submit a job</a>.</p>
 <div class="from-label">Jobs from</div>
 <ul class="from" aria-label="Agencies included">{strip}</ul>
 </div></header>
@@ -721,8 +779,8 @@ tbody tr:hover{{background:#f8f9fd}}
 <select id="a" aria-label="Agency"><option value="">All agencies</option>{agencies}</select>
 <select id="s" aria-label="Sort"><option value="new">Newest first</option><option value="close">Closing soonest</option><option value="agency">By agency</option></select>
 <span class="count" id="count" aria-live="polite">{n} opening{"" if n == 1 else "s"}</span></div>
-<table><thead><tr><th>Position</th><th>Agency</th><th>Salary</th><th>Closes</th><th><span class="sr">Apply</span></th></tr></thead>
-<tbody id="t">{rows}</tbody></table>
+<table role="table" aria-label="Openings"><thead role="rowgroup"><tr role="row"><th role="columnheader">Position</th><th role="columnheader">Agency</th><th role="columnheader">Salary</th><th role="columnheader">Closes</th><th role="columnheader"><span class="sr">Apply</span></th></tr></thead>
+<tbody id="t" role="rowgroup">{rows}</tbody></table>
 <p id="none"{"" if n == 0 else ' style="display:none"'}>No matching openings right now.</p>
 </div>
 <p class="foot">Openings from City of Reno, City of Sparks, Washoe County, Carson City, Storey County, the State of Nevada (incl. NDOT, NDEP, Division of Water Resources and State Public Works Division), TMWA and City of Fernley, plus postings the chapter adds for RTC Washoe, TRFMA, TRI-GID and City of Fallon. Updated {html.escape(updated)}.
@@ -735,7 +793,7 @@ function f(){{let n=0;const s=q.value.toLowerCase();rows.forEach(r=>{{const ok=r
 c.textContent=n+' opening'+(n===1?'':'s');document.getElementById('none').style.display=n?'none':''}}
 const pills=[...document.querySelectorAll('.from button')];
 function sync(){{pills.forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.a===a.value)))}}
-pills.forEach(p=>p.onclick=()=>{{a.value=a.value===p.dataset.a?'':p.dataset.a;sync();f();document.querySelector('.card').scrollIntoView({{behavior:'smooth',block:'start'}})}});
+pills.forEach(p=>p.onclick=()=>{{a.value=a.value===p.dataset.a?'':p.dataset.a;sync();f();document.querySelector('.card').scrollIntoView({{behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}})}});
 const tb=document.getElementById('t'),so=document.getElementById('s');rows.forEach((r,i)=>r.dataset.i=i);
 function order(){{const k=so.value,n=x=>+x;const key=r=>k==='new'?n(r.dataset.new):k==='close'?n(r.dataset.close):n(r.dataset.i);
 [...rows].sort((x,y)=>key(x)-key(y)||n(x.dataset.i)-n(y.dataset.i)).forEach(r=>tb.appendChild(r))}}
@@ -754,6 +812,9 @@ def main(argv=None):
         print(f"! No postings fetched (incomplete: {', '.join(INCOMPLETE) or 'none'}); not writing the page",
               file=sys.stderr)
         return 2
+    today = pacific_today().isoformat()
+    for j in scraped:
+        j["seen"] = today
     all_mode = "--all" in argv
     jobs = allj if all_mode else [j for j in allj if wanted(j)]
     if INCOMPLETE:
@@ -764,6 +825,7 @@ def main(argv=None):
             previous = []
         if not isinstance(previous, list):
             previous = []
+        previous = [c for c in (carry_over(j) for j in previous) if c]
         if not all_mode:
             previous = [j for j in previous if wanted(j)]
         jobs = merge_incomplete(jobs, previous, INCOMPLETE)
@@ -775,7 +837,7 @@ def main(argv=None):
             failed_expanded.update(name for _, name in STATE_DIVISIONS)
         carried_agencies = {j.get("agency") for j in previous if j.get("agency") in failed_expanded}
         with open("partial_failure.md", "w", encoding="utf8") as f:
-            f.write(format_partial_failure(INCOMPLETE, carried_agencies))
+            f.write(format_partial_failure(INCOMPLETE, carried_agencies, UNREADABLE))
     stamp = pacific_stamp()
     with open("jobs.json", "w", encoding="utf8") as f:
         json.dump(jobs, f, indent=2)
