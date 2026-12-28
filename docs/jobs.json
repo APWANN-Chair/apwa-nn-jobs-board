@@ -8,7 +8,7 @@
     "category": "Engineering / Environmental Services / Public Works / Sanitation / Trades / Water Treatment / Natural Resources / Wastewater / Utilities / Project Management / Geology/Hydrology / Construction Trades / Program Management / Stormwater",
     "department": "Utility Services",
     "location": "City of Reno City Hall, NV",
-    "closes": "Closes in 2 weeks",
+    "closes": "Closes in 1 week",
     "posted": "Posted 1 week ago"
   },
   {
@@ -92,7 +92,7 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 4 days",
+    "closes": "Closes in 3 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -104,7 +104,7 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 4 days",
+    "closes": "Closes in 3 days",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -164,7 +164,7 @@
     "category": "Professional / Program Management",
     "department": "DHS - CHILD AND FAMILY SERVICES",
     "location": "Nevada",
-    "closes": "Closes in 1 day",
+    "closes": "Closes in 16 hours",
     "posted": "Posted more than 30 days ago"
   },
   {
@@ -176,6 +176,18 @@
     "category": "Education",
     "department": "NDE - DEPARTMENT OF EDUCATION",
     "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago"
+  },
+  {
+    "id": "5535188",
+    "agency": "NDOT",
+    "title": "ENGINEERING TECHNICIAN 1 - UNDERFILL",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5535188/engineering-technician-1-underfill",
+    "salary": "Underfill Full-Time \u2013 $43,493.04 \u2013 $62,974.08 Annually",
+    "category": "Engineering / Transportation",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago"
   },
@@ -392,8 +404,8 @@
     "category": "Engineering",
     "department": "DCNR - ENVIRONMENTAL PROTECTION",
     "location": "Reno",
-    "closes": "Closes in 2 days",
-    "posted": "Posted 1 week ago"
+    "closes": "Closes in 1 day",
+    "posted": "Posted 2 weeks ago"
   },
   {
     "id": "5361805",
@@ -572,8 +584,8 @@
     "category": "Engineering",
     "department": "DCNR - DIVISION OF WATER RESOURCES",
     "location": "Carson City",
-    "closes": "Closes in 1 day",
-    "posted": "Posted 6 days ago"
+    "closes": "Closes in 16 hours",
+    "posted": "Posted 1 week ago"
   },
   {
     "id": "5545279",
