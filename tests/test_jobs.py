@@ -1,3 +1,4 @@
+import datetime
 import os
 import unittest
 from unittest import mock
@@ -52,6 +53,8 @@ class FilterTests(unittest.TestCase):
         job("Assistant Planner", "Community Development"),
         job("GIS Technician", "Information Technology"),
         job("Drafting Specialist (CAD)", "Information Technology"),
+        # Planning and building parks (chapter's request, Dec 2026)
+        job("Project Manager - Parks Planner", "Parks and Recreation", "Project Management", "City of Reno"),
     ]
     DROP = [
         job("Sewer Technician 1", "Public Works"),
@@ -59,6 +62,8 @@ class FilterTests(unittest.TestCase):
         job("Police Officer", "Police"),
         job("Office Clerk", "Public Works"),
         job("Recreation Aide Lead- Sports", "Parks & Recreation"),
+        job("Recreation Program Supervisor - Aquatics", "Parks & Recreation", "Parks and Beaches / Recreation / Management"),
+        job("Public Health Preparedness Planner", "Health & Human Services", "Public Health"),
         job("Civil Engineer - Las Vegas", "DEPARTMENT OF TRANSPORTATION"),
         job("HIGHWAY CONSTRUCTION AID", "DEPARTMENT OF TRANSPORTATION"),
         job("Logistics Specialist", "Purchasing"),
@@ -80,6 +85,9 @@ class FilterTests(unittest.TestCase):
         job("Deputy Sheriff", "Sheriff's Office"),
         job("Senior Engineer", "Engineering") | {"closes": "12/01/2020"},   # closing date already passed
         # Phase 1A filter fixes: NDOT non-PW roles, Sparks business license, Reno community engagement
+        # Planner / superintendent titles outside public works (Dec 2026)
+        job("CLINICAL PROGRAM PLANNER", "DHS - CHILD AND FAMILY SERVICES", "Professional / Program Management", "State of Nevada"),
+        job("DEPUTY SUPERINTENDENT - UNCLASSIFIED", "NDE - DEPARTMENT OF EDUCATION", "Education", "State of Nevada"),
         job("HUMAN RESOURCES OFFICER 2", "DEPARTMENT OF TRANSPORTATION", "Human Resources / Transportation", "NDOT"),
         job("ADMIN SERVICES OFFICER 2", "DEPARTMENT OF TRANSPORTATION", "Administration / Transportation", "NDOT"),
         job("MANAGEMENT ANALYST 1", "DEPARTMENT OF TRANSPORTATION", "Transportation", "NDOT"),
@@ -234,6 +242,76 @@ class IncompleteFetchTests(unittest.TestCase):
             jobs.collect_tmwa()
             jobs.collect_fernley()
         self.assertEqual(jobs.INCOMPLETE, ["TMWA", "City of Fernley"])
+
+
+class UnreadablePageTests(unittest.TestCase):
+    """A redesigned site answers, but with nothing this script knows. That is a failure, not "no openings"."""
+    NONE = '<div class="jobs-not-found-container"><h2>No jobs found.</h2></div>'
+
+    def neogov(self, pages):
+        with mock.patch.object(jobs, "AGENCIES", {"x": "X"}), mock.patch.object(jobs, "PAGE_DELAY", 0), \
+             mock.patch.object(jobs, "fetch", side_effect=lambda u: pages[int(u.split("page=")[1].split("&")[0]) - 1]), \
+             mock.patch.object(jobs, "collect_tmwa", return_value=[]), \
+             mock.patch.object(jobs, "collect_fernley", return_value=[]), \
+             mock.patch.object(jobs, "collect_manual", return_value=[]), mock.patch("sys.stderr"):
+            out = jobs.collect()
+        return len(out), list(jobs.INCOMPLETE), list(jobs.UNREADABLE)
+
+    def one(self, collector, page):
+        jobs.INCOMPLETE.clear()
+        jobs.UNREADABLE.clear()
+        with mock.patch.object(jobs, "fetch", return_value=page), mock.patch("sys.stderr"):
+            out = collector()
+        return len(out), list(jobs.UNREADABLE)
+
+    def test_neogov(self):
+        self.assertEqual(self.neogov([self.NONE]), (0, [], []))
+        self.assertEqual(self.neogov([neogov_page(1), self.NONE]), (1, [], []))
+        self.assertEqual(self.neogov(["<main>New careers site</main>"]), (0, ["X"], ["X"]))
+        self.assertEqual(self.neogov([""]), (0, ["X"], ["X"]))
+        self.assertEqual(self.neogov([neogov_page(1), "<main>Please wait</main>"]), (1, ["X"], ["X"]))
+
+    def test_tmwa_and_fernley(self):
+        title = '<div id="contenttitle">Current Job Openings</div>'
+        self.assertEqual(self.one(jobs.collect_tmwa, title), (0, []))
+        self.assertEqual(self.one(jobs.collect_tmwa, title + '<a href="https://jobs.tmwa.com/x/detail/a1">Engineer</a>'), (0, ["TMWA"]))
+        self.assertEqual(self.one(jobs.collect_tmwa, "<main>New</main>"), (0, ["TMWA"]))
+        self.assertEqual(self.one(jobs.collect_fernley, '<div id="JobContent"></div>'), (0, []))
+        self.assertEqual(self.one(jobs.collect_fernley, "<main>New</main>"), (0, ["City of Fernley"]))
+
+    def test_warning_names_the_site(self):
+        msg = jobs.format_partial_failure(["TMWA", "City of Reno"], {"TMWA"}, ["TMWA"])
+        self.assertRegex(msg, r"probably redesigned[^\n]*\n- TMWA\n\n")
+        self.assertNotIn("redesigned", jobs.format_partial_failure(["TMWA"], {"TMWA"}))
+
+
+class CarryOverTests(unittest.TestCase):
+    def carried(self, closes, seen, today="2027-01-20", **extra):
+        out = jobs.carry_over({"id": "1", "closes": closes, "seen": seen, **extra}, datetime.date.fromisoformat(today))
+        return out and out["closes"]
+
+    def test_dropped_after_two_weeks(self):
+        self.assertEqual(self.carried("Continuous", "2027-01-06"), "Continuous")
+        self.assertIsNone(self.carried("Continuous", "2027-01-05"))
+
+    def test_closing_text_counts_from_the_day_it_was_seen(self):
+        self.assertEqual(self.carried("Closes in 3 days", "2027-01-20"), "Closes in 3 days")
+        self.assertEqual(self.carried("Closes in 3 days", "2027-01-18"), "Closes in 1 day")
+        self.assertEqual(self.carried("Closes in 3 days", "2027-01-17"), "Closes today")
+        self.assertIsNone(self.carried("Closes in 3 days", "2027-01-16"))
+        self.assertIsNone(self.carried("Closes in 16 hours", "2027-01-19"))
+        self.assertEqual(self.carried("Closes in 1 week", "2027-01-10"), "See posting")
+        self.assertIsNone(self.carried("Closes in 1 week", "2027-01-06"))
+
+    def test_day_after_day_and_postings_from_before_dates_were_kept(self):
+        j = {"id": "1", "closes": "Closes in 3 days"}
+        texts = []
+        for d in range(1, 6):
+            j = jobs.carry_over(j, datetime.date(2027, 1, d))
+            texts.append(j and j["closes"])
+            if not j:
+                break
+        self.assertEqual(texts, ["Closes in 3 days", "Closes in 2 days", "Closes in 1 day", "Closes today", None])
 
 
 class FetchTests(unittest.TestCase):
@@ -462,11 +540,11 @@ class DepartmentLogoTests(unittest.TestCase):
                              "category": "", "department": department, "closes": "", "posted": ""}], "now")
 
     def test_carson_public_works_gets_its_own_logo(self):
-        row = self.page("Public Works").split('<tbody id="t">', 1)[1]
+        row = self.page("Public Works").split('<tbody id="t" role="rowgroup">', 1)[1]
         self.assertIn('src="logos/carson-pw.png"', row)
 
     def test_other_carson_departments_use_city_seal(self):
-        row = self.page("Community Development").split('<tbody id="t">', 1)[1]
+        row = self.page("Community Development").split('<tbody id="t" role="rowgroup">', 1)[1]
         self.assertIn('src="logos/carson.png"', row)
         self.assertNotIn("carson-pw", row)
 
@@ -532,6 +610,19 @@ class SortTests(unittest.TestCase):
         self.assertIn('data-close="2"', page)
 
 
+class PageExtrasTests(unittest.TestCase):
+    def test_hours_and_months(self):
+        self.assertEqual([jobs.close_days(t) for t in ("Closes in 16 hours", "Closes in 30 hours", "Closes in 5 minutes", "Closes in 5 months")], [0, 1, 0, 150])
+
+    def test_submit_link_and_labels(self):
+        j = {**job('Engineer "A" & <B>', agency="City of Reno"), "id": "1", "url": "https://x.gov/1", "salary": "", "closes": "Closes in 16 hours", "posted": ""}
+        page = jobs.render([j], "now")
+        self.assertRegex(page, r'<a href="mailto:APWANN\.Chair@gmail\.com\?subject=Job%20posting[^"]*Closing%20date%3A[^"]*">Submit a job</a>')
+        self.assertIn('aria-label="View &amp; Apply: Engineer &quot;A&quot; &amp; &lt;B&gt;, City of Reno"', page)
+        self.assertIn('<span class="soon">Closes in 16 hours</span>', page)
+        self.assertEqual((page.count('<td role="cell"'), page.count("<td")), (5, 5))
+
+
 class RenderTests(unittest.TestCase):
     def test_renders_rows_and_count(self):
         rows = [{"id": "1", "agency": "Carson City", "title": "Plans Examiner",
@@ -577,7 +668,7 @@ class GroupJobsTests(unittest.TestCase):
                       closes="Continuous", posted="Posted 2 weeks ago"),
         ]
         page = jobs.render(items, "now")
-        tbody = page.split('<tbody id="t">', 1)[1].split("</tbody>", 1)[0]
+        tbody = page.split('<tbody id="t" role="rowgroup">', 1)[1].split("</tbody>", 1)[0]
         self.assertEqual(tbody.count("<tr "), 2)
         self.assertIn('<span class="multi">3 openings</span>', tbody)
         self.assertIn('data-new="1"', tbody)
@@ -601,7 +692,7 @@ class GroupJobsTests(unittest.TestCase):
                       closes="Closes in 5 days", posted="Posted 2 weeks ago"),
         ]
         page = jobs.render(items, "now")
-        tbody = page.split('<tbody id="t">', 1)[1].split("</tbody>", 1)[0]
+        tbody = page.split('<tbody id="t" role="rowgroup">', 1)[1].split("</tbody>", 1)[0]
         self.assertIn('<a class="title" href="https://example.gov/valid"', tbody)
         self.assertIn('<a class="apply" href="https://example.gov/valid"', tbody)
         self.assertIn('data-close="5"', tbody)
@@ -720,6 +811,7 @@ class MainPipelineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         saved = json.loads(files["jobs.json"])
         self.assertEqual([j["id"] for j in saved], ["1", "c3"])
+        self.assertEqual([j["seen"] for j in saved], [jobs.pacific_today().isoformat()] * 2)
         self.assertIn("State of Nevada (NDOT)", files["partial_failure.md"])
 
         code_all, _, _, files_all = self.run_main(
