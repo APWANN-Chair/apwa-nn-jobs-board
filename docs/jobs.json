@@ -299,12 +299,12 @@
     "seen": "2026-12-29"
   },
   {
-    "id": "5530850",
+    "id": "5271372",
     "agency": "NDOT",
     "title": "ENGINEERING TECHNICIAN 3",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5530850/engineering-technician-3",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5271372/engineering-technician-3",
     "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
-    "category": "Engineering / Transportation",
+    "category": "Engineering",
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
@@ -312,12 +312,12 @@
     "seen": "2026-12-29"
   },
   {
-    "id": "5271372",
+    "id": "5530850",
     "agency": "NDOT",
     "title": "ENGINEERING TECHNICIAN 3",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5271372/engineering-technician-3",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5530850/engineering-technician-3",
     "salary": "Full-Time \u2013 $53,244.00 \u2013 $78,153.84 Annually",
-    "category": "Engineering",
+    "category": "Engineering / Transportation",
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
@@ -390,19 +390,6 @@
     "seen": "2026-12-29"
   },
   {
-    "id": "5262757",
-    "agency": "NDOT",
-    "title": "PROFESSIONAL ENGINEER",
-    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
-    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
-    "category": "Engineering",
-    "department": "DEPARTMENT OF TRANSPORTATION",
-    "location": "Carson City",
-    "closes": "Continuous",
-    "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-29"
-  },
-  {
     "id": "5410288",
     "agency": "NDOT",
     "title": "PROFESSIONAL ENGINEER",
@@ -416,6 +403,19 @@
     "seen": "2026-12-29"
   },
   {
+    "id": "5262757",
+    "agency": "NDOT",
+    "title": "PROFESSIONAL ENGINEER",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5262757/professional-engineer",
+    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
+    "category": "Engineering",
+    "department": "DEPARTMENT OF TRANSPORTATION",
+    "location": "Carson City",
+    "closes": "Continuous",
+    "posted": "Posted more than 30 days ago",
+    "seen": "2026-12-29"
+  },
+  {
     "id": "5578481",
     "agency": "NDEP",
     "title": "PROFESSIONAL ENGINEER",
@@ -424,7 +424,7 @@
     "category": "Engineering",
     "department": "DCNR - ENVIRONMENTAL PROTECTION",
     "location": "Reno",
-    "closes": "Closes in 16 hours",
+    "closes": "Closes in 14 hours",
     "posted": "Posted 2 weeks ago",
     "seen": "2026-12-29"
   },
@@ -646,6 +646,45 @@
     "department": "",
     "closes": "See posting",
     "posted": "",
+    "seen": "2026-12-29"
+  },
+  {
+    "id": "2000017187",
+    "agency": "Washoe County School District",
+    "title": "Assistant Project Manager",
+    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000017187&COMPANY_ID=00004845",
+    "salary": "",
+    "category": "Administrative",
+    "department": "Capital Projects",
+    "location": "",
+    "closes": "Open until filled",
+    "posted": "Posted more than 30 days ago",
+    "seen": "2026-12-29"
+  },
+  {
+    "id": "2000018597",
+    "agency": "Washoe County School District",
+    "title": "Project Manager 1",
+    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000018597&COMPANY_ID=00004845",
+    "salary": "",
+    "category": "Administrative",
+    "department": "Capital Projects",
+    "location": "",
+    "closes": "Open until filled",
+    "posted": "Posted more than 30 days ago",
+    "seen": "2026-12-29"
+  },
+  {
+    "id": "2000018367",
+    "agency": "Washoe County School District",
+    "title": "Assistant Director of Transportation, Operations",
+    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000018367&COMPANY_ID=00004845",
+    "salary": "",
+    "category": "Administrative",
+    "department": "Washoe County School District",
+    "location": "",
+    "closes": "Open until filled",
+    "posted": "Posted more than 30 days ago",
     "seen": "2026-12-29"
   }
 ]
