@@ -5,7 +5,8 @@ from Northern Nevada agencies and builds one searchable page (`docs/index.html`)
 to embed in the APWA Square Online site.
 
 - **Automated:** City of Reno, City of Sparks, Washoe County, Storey County, Carson City
-  (NEOGOV), State of Nevada incl. NDOT / State Public Works / NDEP (NEOGOV), TMWA, City of Fernley.
+  (NEOGOV), State of Nevada incl. NDOT / State Public Works / NDEP (NEOGOV), TMWA, City of Fernley,
+  Washoe County School District (PowerSchool ATS).
 - **Manual (`manual.json`):** RTC Washoe, TRFMA, TRI-GID, City of Fallon. Add an entry with
   agency, title, url, optional closes, location and expires (YYYY-MM-DD):
   `{"agency": "RTC Washoe", "title": "Engineer II", "url": "https://...", "closes": "01/31/2027", "expires": "2027-01-31"}`.

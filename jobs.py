@@ -14,6 +14,8 @@ AGENCIES = {
     "nv": "State of Nevada",   # includes NDOT and State Public Works
 }
 TMWA_URL = "https://jobs.tmwa.com"
+WCSD_URL = "https://washoe.atenterprise.powerschool.com"
+WCSD_COMPANY_ID = "00004845"
 BASE = "https://www.governmentjobs.com"
 MAX_PAGES = 80   # 10 postings per page; the State of Nevada alone has ~35 pages
 PAGE_DELAY = 1.0  # seconds between NEOGOV page requests; rapid requests from GitHub's servers time out
@@ -24,6 +26,8 @@ SUBMIT_URL = "mailto:APWANN.Chair@gmail.com?" + urllib.parse.urlencode({
     "body": "Agency:\r\nJob title:\r\nLink to the posting:\r\nLocation:\r\nSalary (optional):\r\nClosing date:\r\n"},
     quote_via=urllib.parse.quote)
 UA = {"User-Agent": "Mozilla/5.0 (APWA jobs board)", "X-Requested-With": "XMLHttpRequest"}
+# PowerSchool ATS redirects non-browser User-Agents to unsupported_browser.jsp
+WCSD_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
 
 # Include: engineering / public works. Construction only when inspection or CM.
 INCLUDE = re.compile(
@@ -41,7 +45,7 @@ TRADE = re.compile(
 # Titles the chapter has asked to leave off the board, whatever their department.
 TITLE_EXCLUDE = re.compile(
     r"auto body|\bpilot\b|commercial vehicle|economist|elevator|"
-    r"\bit manager\b|facility supervisor|highway maintenance supervisor|"
+    r"\bit manager\b|facility supervisor|site facilit(y|ies) coordinator|dispatch supervisor|highway maintenance supervisor|"
     r"human resources|admin services|management analyst|business license|community engagement|"
     r"training officer|program officer", re.I)
 KEEP_ANYWAY = re.compile(r"inspect|construction manage|engineer|survey|project manage|treatment|plant operator|\bcad\b|drafter|"
@@ -69,11 +73,11 @@ def unreadable(name):
     UNREADABLE.append(name)
 
 
-def fetch(url, tries=4):
+def fetch(url, tries=4, headers=None):
     """GET a page, retrying briefly on errors (NEOGOV sometimes returns a 500)."""
     for attempt in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers=headers or UA)
             return urllib.request.urlopen(req, timeout=45).read().decode("utf8", "replace")
         except Exception:
             if attempt == tries - 1:
@@ -145,7 +149,7 @@ def collect():
                 break
             jobs += [j for j in found if j["id"] not in seen]
             seen.update(j["id"] for j in found)
-    return jobs + collect_tmwa() + collect_fernley() + collect_manual()
+    return jobs + collect_tmwa() + collect_fernley() + collect_wcsd() + collect_manual()
 
 
 # State of Nevada postings are labelled by division when the department says which one.
@@ -157,7 +161,8 @@ STATE_DIVISIONS = [
 ]
 MANUAL_AGENCIES = ["RTC Washoe", "TRFMA", "TRI-GID", "City of Fallon"]
 BOARD_AGENCIES = (["City of Reno", "City of Sparks", "Washoe County", "Carson City", "Storey County", "State of Nevada"]
-                  + [name for _, name in STATE_DIVISIONS] + ["TMWA", "City of Fernley"] + MANUAL_AGENCIES)
+                  + [name for _, name in STATE_DIVISIONS]
+                  + ["TMWA", "City of Fernley", "Washoe County School District"] + MANUAL_AGENCIES)
 
 
 def state_division(department):
@@ -224,6 +229,82 @@ def collect_fernley():
                     "category": "", "department": "", "closes": "See posting", "posted": ""})
     if not out and ('id="JobContent"' not in h or "JobID=" in h):
         unreadable("City of Fernley")
+    return out
+
+
+def format_open_date(raw, today=None):
+    """Turn a MM/DD/YYYY open date into the 'Posted ...' format used by NEOGOV."""
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})$", (raw or "").strip())
+    if not m:
+        return ""
+    month, day, year = (int(x) for x in m.groups())
+    try:
+        opened = datetime.date(year, month, day)
+    except ValueError:
+        return ""
+    days = ((today or pacific_today()) - opened).days
+    if days < 0:
+        return ""
+    if days == 0:
+        return "Posted today"
+    if days == 1:
+        return "Posted yesterday"
+    if days <= 30:
+        return f"Posted {days} days ago"
+    return "Posted more than 30 days ago"
+
+
+WCSD_SKIP_TYPES = {"Certified", "Coaching"}
+
+
+def collect_wcsd():
+    """Washoe County School District (PowerSchool ATS Enterprise) lists jobs in paginated tables."""
+    out, seen = [], set()
+    for start in range(0, 2000, 100):
+        if start > 0:
+            time.sleep(PAGE_DELAY)
+        try:
+            h = fetch(f"{WCSD_URL}/ats/job_board?start_index={start}&COMPANY_ID={WCSD_COMPANY_ID}",
+                      headers=WCSD_UA)
+        except Exception as e:
+            print(f"! Washoe County School District (start={start}): {e}", file=sys.stderr)
+            INCOMPLETE.append("Washoe County School District")
+            break
+        rows = re.findall(r'<tr class="(?:odd|even)">(.*?)</tr>', h, re.S)
+        if not rows:
+            if start == 0 and "No jobs" not in h:
+                unreadable("Washoe County School District")
+            break
+        new_in_page = 0
+        for row in rows:
+            cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+            if len(cells) < 9:
+                continue
+            m = re.search(r"JOB_ID=(\d+)", cells[0])
+            if not m:
+                continue
+            jid = m.group(1)
+            if jid in seen:
+                continue
+            seen.add(jid)
+            new_in_page += 1
+            app_type = clean(cells[2])
+            if app_type in WCSD_SKIP_TYPES:
+                continue
+            out.append({
+                "id": jid,
+                "agency": "Washoe County School District",
+                "title": clean(cells[4]),
+                "url": f"{WCSD_URL}/ats/job_board_form?op=view&JOB_ID={jid}&COMPANY_ID={WCSD_COMPANY_ID}",
+                "salary": "",
+                "category": app_type,
+                "department": clean(cells[6]),
+                "location": "",
+                "closes": clean(cells[8]) or "Open until filled",
+                "posted": format_open_date(clean(cells[7])),
+            })
+        if new_in_page == 0 or len(rows) < 100:
+            break
     return out
 
 
@@ -387,6 +468,7 @@ LOGOS = {
     "NDEP": "logos/ndep.png",
     "State Public Works Division": "logos/nvpw.png",
     "Division of Water Resources": "logos/ndep.png",   # chapter's choice: DWR uses the NDEP logo
+    "Washoe County School District": "logos/wcsd.png",
 }
 
 # Department-specific logos, keyed by (agency, word in the NEOGOV "Department:" field).
@@ -688,7 +770,7 @@ def render(jobs, updated):
 <title>Northern Nevada Public Works &amp; Engineering Jobs | APWA Northern Nevada</title>
 <meta name="description" content="Engineering, inspection, project management and public works openings from Northern Nevada agencies, updated daily.">
 <meta property="og:title" content="Northern Nevada Public Works &amp; Engineering Jobs">
-<meta property="og:description" content="Openings from Reno, Sparks, Washoe County, Carson City, Storey County, Fernley, the State of Nevada and TMWA, updated daily.">
+<meta property="og:description" content="Openings from Reno, Sparks, Washoe County, Carson City, Storey County, Fernley, the State of Nevada, TMWA and Washoe County School District, updated daily.">
 <meta property="og:image" content="{PAGE_URL}northern-nevada-jobs.png"><meta property="og:url" content="{PAGE_URL}">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <style>
@@ -786,7 +868,7 @@ tbody tr:hover{{background:#f8f9fd}}
 <tbody id="t" role="rowgroup">{rows}</tbody></table>
 <p id="none"{"" if n == 0 else ' style="display:none"'}>No matching openings right now.</p>
 </div>
-<p class="foot">Openings from City of Reno, City of Sparks, Washoe County, Carson City, Storey County, the State of Nevada (incl. NDOT, NDEP, Division of Water Resources and State Public Works Division), TMWA and City of Fernley, plus postings the chapter adds for RTC Washoe, TRFMA, TRI-GID and City of Fallon. Updated {html.escape(updated)}.
+<p class="foot">Openings from City of Reno, City of Sparks, Washoe County, Carson City, Storey County, the State of Nevada (incl. NDOT, NDEP, Division of Water Resources and State Public Works Division), TMWA, City of Fernley and Washoe County School District, plus postings the chapter adds for RTC Washoe, TRFMA, TRI-GID and City of Fallon. Updated {html.escape(updated)}.
 Listings come from each agency's official job page; apply there.<br>
 Also check directly: {check}</p>
 </main>
@@ -810,7 +892,7 @@ def main(argv=None):
     monitor_trigid()
     allj = collect()
     scraped = [j for j in allj if not j.get("manual")]
-    all_sources = set(AGENCIES.values()) | {"TMWA", "City of Fernley"}
+    all_sources = set(AGENCIES.values()) | {"TMWA", "City of Fernley", "Washoe County School District"}
     if not scraped or all_sources.issubset(INCOMPLETE):
         print(f"! No postings fetched (incomplete: {', '.join(INCOMPLETE) or 'none'}); not writing the page",
               file=sys.stderr)

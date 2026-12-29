@@ -55,6 +55,12 @@ class FilterTests(unittest.TestCase):
         job("Drafting Specialist (CAD)", "Information Technology"),
         # Planning and building parks (chapter's request, Dec 2026)
         job("Project Manager - Parks Planner", "Parks and Recreation", "Project Management", "City of Reno"),
+        # Washoe County School District (Capital Projects / Facilities / Transportation leadership)
+        job("Project Manager 1", "Capital Projects", "Administrative", "Washoe County School District"),
+        job("Assistant Project Manager", "Capital Projects", "Administrative", "Washoe County School District"),
+        job("Assistant Director of Transportation, Operations", "Washoe County School District",
+            "Administrative", "Washoe County School District"),
+        job("Director of Capital Projects", "Capital Projects", "Administrative", "Washoe County School District"),
     ]
     DROP = [
         job("Sewer Technician 1", "Public Works"),
@@ -96,6 +102,12 @@ class FilterTests(unittest.TestCase):
         job("Business License Compliance Officer", "Management Services", "Clerical & Data Entry / Code Enforcement", "City of Sparks"),
         job("Community Services Coordinator", "Community Engagement and Services",
             "Community Services / Project Management / Program Management", "City of Reno"),
+        # WCSD non-PW roles: school head custodians (Site Facility Coordinator) and bus dispatch
+        job("Site Facility Coordinator I (40 hrs./wk. 260 days)", "Huffaker Elementary School",
+            "Education Support Professionals (ESP/Classified)", "Washoe County School District"),
+        job("Dispatch Supervisor", "Transportation", "Administrative", "Washoe County School District"),
+        job("HVAC Mechanical Technician (40 hrs/wk, 260 days)", "Maintenance",
+            "Education Support Professionals (ESP/Classified)", "Washoe County School District"),
     ]
 
     def test_kept(self):
@@ -163,11 +175,48 @@ class ParserTests(unittest.TestCase):
         self.assertTrue(out[0]["url"].startswith("https://www.cityoffernley.org/Jobs.aspx?"))
         self.assertIn("&JobID=", out[0]["url"])
 
+    def test_wcsd_skips_certified_and_coaching(self):
+        import datetime
+        with mock.patch.object(jobs, "fetch", return_value=fixture("wcsd.html")), \
+             mock.patch.object(jobs, "pacific_today", return_value=datetime.date(2026, 12, 29)):
+            out = jobs.collect_wcsd()
+        self.assertEqual([j["id"] for j in out], ["2000018597", "2000018367", "2000018733"])
+        pm = out[0]
+        self.assertEqual(pm["agency"], "Washoe County School District")
+        self.assertEqual(pm["title"], "Project Manager 1")
+        self.assertEqual(pm["department"], "Capital Projects")
+        self.assertEqual(pm["url"], "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000018597&COMPANY_ID=00004845")
+        self.assertEqual(pm["salary"], "")
+        self.assertEqual(pm["closes"], "Open until filled")
+        self.assertEqual(pm["posted"], "Posted 2 days ago")
+        self.assertEqual(out[1]["closes"], "01/15/2027")
+        self.assertEqual(out[1]["posted"], "Posted more than 30 days ago")
+
+    def test_wcsd_pagination_and_dedupe(self):
+        def wcsd_row(jid, title):
+            return (f'<tr class="odd"><td><a href="/ats/job_board_form?op=view&JOB_ID={jid}&COMPANY_ID=00004845">View</a></td>'
+                    f'<td></td><td>Administrative</td><td>N</td><td>{title}</td><td>27</td><td>Capital Projects</td>'
+                    f'<td>12/28/2026</td><td></td></tr>')
+        page0 = "".join(wcsd_row(i, f"PM {i}") for i in range(1, 101))
+        page100 = wcsd_row(100, "PM 100") + wcsd_row(101, "PM 101")
+        urls = []
+
+        def fake_fetch(url, headers=None):
+            urls.append(url)
+            return page0 if "start_index=0&" in url else page100
+        with mock.patch.object(jobs, "fetch", side_effect=fake_fetch), \
+             mock.patch.object(jobs, "PAGE_DELAY", 0):
+            out = jobs.collect_wcsd()
+        self.assertEqual(len(out), 101)
+        self.assertEqual(len(urls), 2)
+        self.assertIn("start_index=100", urls[1])
+
     def test_fetch_failure_returns_empty(self):
         with mock.patch.object(jobs, "fetch", side_effect=OSError("down")), \
              mock.patch("sys.stderr"):
             self.assertEqual(jobs.collect_tmwa(), [])
             self.assertEqual(jobs.collect_fernley(), [])
+            self.assertEqual(jobs.collect_wcsd(), [])
 
 
 def neogov_page(*ids):
@@ -188,6 +237,7 @@ class PaginationTests(unittest.TestCase):
              mock.patch.object(jobs, "fetch", side_effect=fake_fetch), \
              mock.patch.object(jobs, "collect_tmwa", return_value=[]), \
              mock.patch.object(jobs, "collect_fernley", return_value=[]), \
+             mock.patch.object(jobs, "collect_wcsd", return_value=[]), \
              mock.patch.object(jobs, "collect_manual", return_value=[]):
             return jobs.collect(), urls
 
@@ -232,6 +282,7 @@ class IncompleteFetchTests(unittest.TestCase):
              mock.patch.object(jobs, "fetch", side_effect=lambda u: neogov_page(1) if "page=1&" in u else ""), \
              mock.patch.object(jobs, "collect_tmwa", return_value=[]), \
              mock.patch.object(jobs, "collect_fernley", return_value=[]), \
+             mock.patch.object(jobs, "collect_wcsd", return_value=[]), \
              mock.patch.object(jobs, "collect_manual", return_value=[]):
             jobs.collect()
         self.assertEqual(jobs.INCOMPLETE, [])
@@ -241,7 +292,8 @@ class IncompleteFetchTests(unittest.TestCase):
             jobs.INCOMPLETE.clear()
             jobs.collect_tmwa()
             jobs.collect_fernley()
-        self.assertEqual(jobs.INCOMPLETE, ["TMWA", "City of Fernley"])
+            jobs.collect_wcsd()
+        self.assertEqual(jobs.INCOMPLETE, ["TMWA", "City of Fernley", "Washoe County School District"])
 
 
 class UnreadablePageTests(unittest.TestCase):
@@ -253,6 +305,7 @@ class UnreadablePageTests(unittest.TestCase):
              mock.patch.object(jobs, "fetch", side_effect=lambda u: pages[int(u.split("page=")[1].split("&")[0]) - 1]), \
              mock.patch.object(jobs, "collect_tmwa", return_value=[]), \
              mock.patch.object(jobs, "collect_fernley", return_value=[]), \
+             mock.patch.object(jobs, "collect_wcsd", return_value=[]), \
              mock.patch.object(jobs, "collect_manual", return_value=[]), mock.patch("sys.stderr"):
             out = jobs.collect()
         return len(out), list(jobs.INCOMPLETE), list(jobs.UNREADABLE)
@@ -278,6 +331,8 @@ class UnreadablePageTests(unittest.TestCase):
         self.assertEqual(self.one(jobs.collect_tmwa, "<main>New</main>"), (0, ["TMWA"]))
         self.assertEqual(self.one(jobs.collect_fernley, '<div id="JobContent"></div>'), (0, []))
         self.assertEqual(self.one(jobs.collect_fernley, "<main>New</main>"), (0, ["City of Fernley"]))
+        self.assertEqual(self.one(jobs.collect_wcsd, "<p>No jobs found</p>"), (0, []))
+        self.assertEqual(self.one(jobs.collect_wcsd, "<title>Unsupported Browser</title>"), (0, ["Washoe County School District"]))
 
     def test_warning_names_the_site(self):
         msg = jobs.format_partial_failure(["TMWA", "City of Reno"], {"TMWA"}, ["TMWA"])
@@ -450,7 +505,7 @@ class LogoTests(unittest.TestCase):
 
     def test_logo_files_exist_and_are_small_pngs(self):
         self.assertGreaterEqual(len(jobs.LOGOS), 12)
-        for name in list(jobs.AGENCIES.values()) + ["TMWA", "City of Fernley"]:
+        for name in list(jobs.AGENCIES.values()) + ["TMWA", "City of Fernley", "Washoe County School District"]:
             self.assertIn(name, jobs.LOGOS)
         for agency, rel in jobs.LOGOS.items():
             with self.subTest(agency=agency):
@@ -494,6 +549,22 @@ class DetailFormatTests(unittest.TestCase):
         for raw, want in cases.items():
             with self.subTest(raw=raw):
                 self.assertEqual(jobs.format_salary(raw), want)
+
+    def test_format_open_date(self):
+        import datetime
+        today = datetime.date(2026, 12, 29)
+        cases = {
+            "12/29/2026": "Posted today",
+            "12/28/2026": "Posted yesterday",
+            "12/24/2026": "Posted 5 days ago",
+            "11/29/2026": "Posted 30 days ago",
+            "11/17/2026": "Posted more than 30 days ago",
+            "12/31/2026": "",
+            "": "",
+        }
+        for raw, want in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(jobs.format_open_date(raw, today), want)
 
     def test_posted(self):
         cases = {"Posted more than 30 days ago": ("30+ days ago", False), "Posted 5 days ago": ("5 days ago", True),
@@ -571,6 +642,7 @@ class DivisionTests(unittest.TestCase):
              mock.patch.object(jobs, "fetch", side_effect=lambda u: page if "page=1" in u else ""), \
              mock.patch.object(jobs, "collect_tmwa", return_value=[]), \
              mock.patch.object(jobs, "collect_fernley", return_value=[]), \
+             mock.patch.object(jobs, "collect_wcsd", return_value=[]), \
              mock.patch.object(jobs, "collect_manual", return_value=[]):
             out = jobs.collect()
         self.assertEqual([j["agency"] for j in out], ["NDOT", "Carson City"])
