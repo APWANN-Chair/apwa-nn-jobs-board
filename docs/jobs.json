@@ -8,9 +8,9 @@
     "category": "Project Management",
     "department": "Parks and Recreation",
     "location": "City of Reno, NV",
-    "closes": "Closes in 4 days",
+    "closes": "Closes in 3 days",
     "posted": "Posted 2 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5580105",
@@ -23,7 +23,7 @@
     "location": "City of Reno City Hall, NV",
     "closes": "Closes in 1 week",
     "posted": "Posted 1 week ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5447223",
@@ -35,8 +35,8 @@
     "department": "Community Services",
     "location": "City of Sparks, NV",
     "closes": "Open until filled",
-    "posted": "Posted 1 week ago",
-    "seen": "2026-12-30"
+    "posted": "Posted 2 weeks ago",
+    "seen": "2026-12-31"
   },
   {
     "id": "5574214",
@@ -49,7 +49,7 @@
     "location": "City of Sparks, NV",
     "closes": "Open until filled",
     "posted": "Posted 3 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5549939",
@@ -62,7 +62,7 @@
     "location": "Reno, NV",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5581962",
@@ -75,7 +75,7 @@
     "location": "Reno, NV",
     "closes": "Closes in 2 weeks",
     "posted": "Posted 2 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5574366",
@@ -86,9 +86,9 @@
     "category": "Community Services / Engineering",
     "department": "Community Services Department",
     "location": "Reno, NV",
-    "closes": "Closes in 6 days",
+    "closes": "Closes in 2 weeks",
     "posted": "Posted 3 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5505260",
@@ -101,7 +101,7 @@
     "location": "Carson City, NV",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5562298",
@@ -112,9 +112,9 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 1 day",
+    "closes": "Closes in 9 hours",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5562434",
@@ -125,9 +125,9 @@
     "category": "Code Enforcement / Housing / Planning and Development / Investigative / Land Use / Community Development",
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
-    "closes": "Closes in 1 day",
+    "closes": "Closes in 9 hours",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5592675",
@@ -139,8 +139,8 @@
     "department": "Community Development",
     "location": "Storey County Community Development, NV",
     "closes": "Open until filled",
-    "posted": "Posted 1 day ago",
-    "seen": "2026-12-30"
+    "posted": "Posted 2 days ago",
+    "seen": "2026-12-31"
   },
   {
     "id": "5562713",
@@ -153,7 +153,7 @@
     "location": "Storey County Community Development, NV",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5562718",
@@ -166,7 +166,7 @@
     "location": "Storey County Community Development, NV",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5567280",
@@ -179,7 +179,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted 4 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5567182",
@@ -192,7 +192,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted 4 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5535188",
@@ -205,7 +205,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5578230",
@@ -218,7 +218,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted 2 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5584488",
@@ -230,8 +230,8 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 1 week ago",
-    "seen": "2026-12-30"
+    "posted": "Posted 2 weeks ago",
+    "seen": "2026-12-31"
   },
   {
     "id": "5488325",
@@ -244,7 +244,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5578183",
@@ -257,7 +257,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted 2 weeks ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5584393",
@@ -269,8 +269,8 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted 1 week ago",
-    "seen": "2026-12-30"
+    "posted": "Posted 2 weeks ago",
+    "seen": "2026-12-31"
   },
   {
     "id": "5530488",
@@ -283,7 +283,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5296882",
@@ -296,7 +296,7 @@
     "location": "Reno/Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5488299",
@@ -309,7 +309,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5271372",
@@ -322,7 +322,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5530850",
@@ -335,7 +335,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5299053",
@@ -348,7 +348,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5513973",
@@ -361,7 +361,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5431722",
@@ -374,7 +374,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5442748",
@@ -387,7 +387,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5206796",
@@ -400,7 +400,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5262757",
@@ -413,7 +413,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5410288",
@@ -426,7 +426,20 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
+  },
+  {
+    "id": "5578481",
+    "agency": "NDEP",
+    "title": "PROFESSIONAL ENGINEER",
+    "url": "https://www.governmentjobs.com/careers/nv/jobs/5578481/professional-engineer",
+    "salary": "Full-Time \u2013 $80,053.92 \u2013 $120,122.64 Annually",
+    "category": "Engineering",
+    "department": "DCNR - ENVIRONMENTAL PROTECTION",
+    "location": "Reno",
+    "closes": "Closes in 6 days",
+    "posted": "Posted 2 weeks ago",
+    "seen": "2026-12-31"
   },
   {
     "id": "5361805",
@@ -439,7 +452,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5256615",
@@ -452,7 +465,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5452346",
@@ -465,7 +478,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5473886",
@@ -478,7 +491,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5453141",
@@ -491,7 +504,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5480128",
@@ -504,7 +517,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5507776",
@@ -517,7 +530,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5423189",
@@ -530,7 +543,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5463932",
@@ -543,7 +556,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5423215",
@@ -556,7 +569,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5335506",
@@ -569,7 +582,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5410250",
@@ -582,7 +595,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5418459",
@@ -595,7 +608,7 @@
     "location": "Sparks",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5467166",
@@ -608,7 +621,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5545279",
@@ -621,7 +634,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "5298882",
@@ -634,7 +647,7 @@
     "location": "Carson City",
     "closes": "Continuous",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "/Jobs.aspx?UniqueId=76&From=All&CommunityJobs=False&JobID=Associate-Planner-190",
@@ -646,7 +659,7 @@
     "department": "",
     "closes": "See posting",
     "posted": "",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "2000017187",
@@ -659,7 +672,7 @@
     "location": "",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   },
   {
     "id": "2000018597",
@@ -672,6 +685,6 @@
     "location": "",
     "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
-    "seen": "2026-12-30"
+    "seen": "2026-12-31"
   }
 ]
