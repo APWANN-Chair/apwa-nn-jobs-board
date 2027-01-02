@@ -1,5 +1,43 @@
 [
   {
+    "id": "/Jobs.aspx?UniqueId=76&From=All&CommunityJobs=False&JobID=Associate-Planner-190",
+    "agency": "City of Fernley",
+    "title": "Associate Planner",
+    "url": "https://www.cityoffernley.org/Jobs.aspx?UniqueId=76&From=All&CommunityJobs=False&JobID=Associate-Planner-190",
+    "salary": "",
+    "category": "",
+    "department": "",
+    "closes": "See posting",
+    "posted": "",
+    "seen": "2027-01-02"
+  },
+  {
+    "id": "2000017187",
+    "agency": "Washoe County School District",
+    "title": "Assistant Project Manager",
+    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000017187&COMPANY_ID=00004845",
+    "salary": "",
+    "category": "Administrative",
+    "department": "Capital Projects",
+    "location": "",
+    "closes": "Open until filled",
+    "posted": "Posted more than 30 days ago",
+    "seen": "2027-01-02"
+  },
+  {
+    "id": "2000018597",
+    "agency": "Washoe County School District",
+    "title": "Project Manager 1",
+    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000018597&COMPANY_ID=00004845",
+    "salary": "",
+    "category": "Administrative",
+    "department": "Capital Projects",
+    "location": "",
+    "closes": "Open until filled",
+    "posted": "Posted more than 30 days ago",
+    "seen": "2027-01-02"
+  },
+  {
     "id": "5577243",
     "agency": "City of Reno",
     "title": "Project Manager - Parks Planner",
@@ -8,9 +46,10 @@
     "category": "Project Management",
     "department": "Parks and Recreation",
     "location": "City of Reno, NV",
-    "closes": "Closes in 2 days",
+    "closes": "Closes in 1 day",
     "posted": "Posted 3 weeks ago",
-    "seen": "2027-01-01"
+    "seen": "2027-01-01",
+    "closes_seen": "Closes in 2 days"
   },
   {
     "id": "5580105",
@@ -21,9 +60,10 @@
     "category": "Engineering / Environmental Services / Public Works / Sanitation / Trades / Water Treatment / Natural Resources / Wastewater / Utilities / Project Management / Geology/Hydrology / Construction Trades / Program Management / Stormwater",
     "department": "Utility Services",
     "location": "City of Reno City Hall, NV",
-    "closes": "Closes in 1 week",
+    "closes": "See posting",
     "posted": "Posted 2 weeks ago",
-    "seen": "2027-01-01"
+    "seen": "2027-01-01",
+    "closes_seen": "Closes in 1 week"
   },
   {
     "id": "5447223",
@@ -73,9 +113,10 @@
     "category": "Code Enforcement / Community Services / Planning and Development / Project Management",
     "department": "Community Services Department",
     "location": "Reno, NV",
-    "closes": "Closes in 2 weeks",
+    "closes": "See posting",
     "posted": "Posted 2 weeks ago",
-    "seen": "2027-01-01"
+    "seen": "2027-01-01",
+    "closes_seen": "Closes in 2 weeks"
   },
   {
     "id": "5574366",
@@ -86,9 +127,10 @@
     "category": "Community Services / Engineering",
     "department": "Community Services Department",
     "location": "Reno, NV",
-    "closes": "Closes in 2 weeks",
+    "closes": "See posting",
     "posted": "Posted 3 weeks ago",
-    "seen": "2027-01-01"
+    "seen": "2027-01-01",
+    "closes_seen": "Closes in 2 weeks"
   },
   {
     "id": "5505260",
@@ -411,9 +453,10 @@
     "category": "Engineering",
     "department": "DCNR - ENVIRONMENTAL PROTECTION",
     "location": "Reno",
-    "closes": "Closes in 5 days",
+    "closes": "Closes in 4 days",
     "posted": "Posted 2 weeks ago",
-    "seen": "2027-01-01"
+    "seen": "2027-01-01",
+    "closes_seen": "Closes in 5 days"
   },
   {
     "id": "5361805",
@@ -620,44 +663,6 @@
     "department": "DEPARTMENT OF TRANSPORTATION",
     "location": "Carson City",
     "closes": "Continuous",
-    "posted": "Posted more than 30 days ago",
-    "seen": "2027-01-01"
-  },
-  {
-    "id": "/Jobs.aspx?UniqueId=76&From=All&CommunityJobs=False&JobID=Associate-Planner-190",
-    "agency": "City of Fernley",
-    "title": "Associate Planner",
-    "url": "https://www.cityoffernley.org/Jobs.aspx?UniqueId=76&From=All&CommunityJobs=False&JobID=Associate-Planner-190",
-    "salary": "",
-    "category": "",
-    "department": "",
-    "closes": "See posting",
-    "posted": "",
-    "seen": "2027-01-01"
-  },
-  {
-    "id": "2000017187",
-    "agency": "Washoe County School District",
-    "title": "Assistant Project Manager",
-    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000017187&COMPANY_ID=00004845",
-    "salary": "",
-    "category": "Administrative",
-    "department": "Capital Projects",
-    "location": "",
-    "closes": "Open until filled",
-    "posted": "Posted more than 30 days ago",
-    "seen": "2027-01-01"
-  },
-  {
-    "id": "2000018597",
-    "agency": "Washoe County School District",
-    "title": "Project Manager 1",
-    "url": "https://washoe.atenterprise.powerschool.com/ats/job_board_form?op=view&JOB_ID=2000018597&COMPANY_ID=00004845",
-    "salary": "",
-    "category": "Administrative",
-    "department": "Capital Projects",
-    "location": "",
-    "closes": "Open until filled",
     "posted": "Posted more than 30 days ago",
     "seen": "2027-01-01"
   }
